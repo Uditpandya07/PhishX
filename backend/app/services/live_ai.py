@@ -188,7 +188,11 @@ def generate_live_threat_explanation(url: str, risk_score: float, features: Dict
                 reply = "".join(str(part.get("text", "")) for part in content if isinstance(part, dict))
             else:
                 reply = str(content)
-            return reply.strip()
+            reply = reply.strip()
+            if not reply:
+                logger.warning(f"Empty response from model {model_name}, trying next candidate.")
+                continue
+            return reply
         except Exception as e:
             logger.warning(f"Failed to generate Live AI explanation with model {model_name}: {e}")
             continue
@@ -269,7 +273,7 @@ def handle_chat_message(
 
         try:
             from langchain_core.prompts import ChatPromptTemplate, MessagesPlaceholder
-            from langchain_core.messages import HumanMessage, AIMessage
+            from langchain_core.messages import SystemMessage, HumanMessage, AIMessage
 
             # -- 6. Convert sanitized history to LangChain message objects ----------
             lc_history = []
@@ -280,9 +284,10 @@ def handle_chat_message(
                     lc_history.append(AIMessage(content=msg["content"]))
 
             # -- 7. Build prompt: system + history placeholder + current user input --
+            # Use SystemMessage directly so braces in URLs/features are not parsed as template variables.
             prompt = ChatPromptTemplate.from_messages(
                 [
-                    ("system", system_instruction),
+                    SystemMessage(content=system_instruction),
                     MessagesPlaceholder("chat_history"),
                     ("human", "{input}"),
                 ]
@@ -298,6 +303,9 @@ def handle_chat_message(
             else:
                 reply = str(content)
             reply = reply.strip()
+            if not reply:
+                logger.warning(f"Empty chat response from model {model_name}, trying next candidate.")
+                continue
 
             # -- 8. Post-generation output guard ------------------------------------
             if any(marker.lower() in reply.lower() for marker in _SYSTEM_PROMPT_LEAK_MARKERS):
