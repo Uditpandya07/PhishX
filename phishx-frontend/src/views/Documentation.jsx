@@ -21,7 +21,7 @@ export default function Documentation() {
           <p>
             PhishX utilizes a dual-layered approach to URL analysis. First, the engine performs a **Lexical Feature Extraction** 
             process, analyzing over 15 distinct markers including entropy, suspicious TLDs, and redirection chains. 
-            Second, these features are fed into a **Random Forest Classifier** trained on millions of verified phishing 
+            Second, these features are fed into a Random Forest Classifier trained on labeled phishing 
             and legitimate URLs.
           </p>
         </section>
@@ -41,33 +41,30 @@ export default function Documentation() {
         <section>
           <h3><FaBook /> How to Use the Scanner</h3>
           <p>
-            Simply paste any suspicious URL into the centerpiece scanner. Our engine will return a **Risk Score (0-100%)** 
-            and a clear verdict. You can view detailed breakdowns of the threat indicators in your scan history if 
-            you are logged in.
+            Paste a suspicious URL into the scanner. The engine returns a Risk Score (0-100%) 
+            and a verdict. Signed-in users can review detailed breakdowns of threat indicators in their scan history.
           </p>
         </section>
 
         <section>
           <h3><FaProjectDiagram /> SecOps Webhooks</h3>
           <p>
-            PhishX now supports native integrations with Slack and Microsoft Teams. When a high-risk URL is detected, 
-            the engine can instantly transmit a JSON payload to your configured webhook URL, alerting your security team 
-            in real-time. This can be configured in your Dashboard Settings.
+            PhishX supports integrations with Slack and Microsoft Teams. When a high-risk URL is detected, 
+            the engine sends a JSON payload to your configured webhook URL to alert your security team. This can be configured in your Dashboard Settings.
           </p>
         </section>
 
         <section>
           <h3><FaCodeBranch /> Future Integrations</h3>
           <p>
-            While the Developer API is currently in "Coming Soon" status, the documentation for endpoint integration 
-            will be released shortly. This will allow for high-throughput scanning of millions of URLs via secure 
-            JSON-REST endpoints.
+            The Developer API is currently in development. Documentation for REST endpoint integration 
+            will be published once endpoints are finalized.
           </p>
         </section>
 
         <section style={{ borderTop: '1px solid rgba(255,255,255,0.1)', paddingTop: '30px', marginTop: '30px' }}>
           <p style={{ fontSize: '0.9rem', color: '#64748b' }}>
-            Version: 2.0.0 • Build: 2026.07.05
+            Version: 2.0.0 | Build: 2026.07.05
           </p>
         </section>
       </div>
