@@ -28,7 +28,7 @@ export default function HeroSearch({ lookupEmail, setLookupEmail, handleAnalyze,
           shadow
         />
       </div>
-      <p>Analyze email syntax, domain controls, patterns, and global breach history with enterprise-grade clarity.</p>
+      <p>Analyze email syntax, DNS/MX controls, disposable domains, and public breach exposure.</p>
       
       <form className="search-container" onSubmit={handleAnalyze}>
         <input
