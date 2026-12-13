@@ -3,13 +3,13 @@ import Script from "next/script";
 import CustomCursor from "../components/CustomCursor";
 
 export const metadata = {
-  title: "PhishX | Advanced Enterprise Cybersecurity & Threat Intelligence",
-  description: "PhishX is a next-generation AI-powered phishing analysis engine. Protect your enterprise with real-time threat detection, advanced email scanning, and live cyber intelligence.",
-  keywords: ["cybersecurity", "phishing analysis", "threat detection", "enterprise security", "malware scanner", "AI security", "infosec", "CyberPulse"],
+  title: "PhishX | URL & Email Threat Analysis",
+  description: "PhishX analyzes suspicious URLs and email addresses using lexical feature extraction, a Random Forest classifier, and threat intelligence checks.",
+  keywords: ["cybersecurity", "phishing analysis", "threat detection", "URL scanner", "email verification", "Phyloc", "infosec", "CyberPulse"],
   authors: [{ name: "PhishX Security Team" }],
   openGraph: {
-    title: "PhishX | Deep Enterprise Security",
-    description: "Next-Generation AI-powered Phishing Analysis Engine and live threat intelligence platform.",
+    title: "PhishX | URL & Email Threat Analysis",
+    description: "Analyze suspicious URLs and email addresses with lexical feature extraction, ML classification, and threat intelligence.",
     url: "https://phishx.com",
     siteName: "PhishX",
     type: "website",
@@ -24,8 +24,8 @@ export const metadata = {
   },
   twitter: {
     card: 'summary_large_image',
-    title: 'PhishX | Advanced Enterprise Cybersecurity',
-    description: 'Next-Generation AI-powered Phishing Analysis Engine.',
+    title: 'PhishX | URL & Email Threat Analysis',
+    description: 'Analyze suspicious URLs and email addresses with lexical analysis and ML classification.',
     images: ['/og-image.png'],
   },
   alternates: {
@@ -58,7 +58,7 @@ export default function RootLayout({ children }) {
   const gaId = process.env.NEXT_PUBLIC_GA_ID || "G-2Q3HWFFPCT";
 
   return (
-    <html lang="en" className="dark">
+    <html lang="en" className="dark" suppressHydrationWarning>
       <head>
         <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&display=swap" rel="stylesheet" />
         <script
@@ -75,7 +75,7 @@ export default function RootLayout({ children }) {
                 "price": "0",
                 "priceCurrency": "USD"
               },
-              "description": "Next-Generation AI-powered Phishing Analysis Engine and live threat intelligence platform."
+              "description": "URL and email phishing analysis platform using lexical feature extraction, ML classification, and threat intelligence."
             })
           }}
         />
