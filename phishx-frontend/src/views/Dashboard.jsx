@@ -686,19 +686,18 @@ export default function Dashboard({ onLogout, isLoggedIn, setIsLoggedIn, setEnte
                 transition={{ duration: 0.6, ease: [0.16, 1, 0.3, 1] }}
                 className="cyber-hero-container"
               >
-                {/* Cyber Status Badge */}
+                {/* Status Badge */}
                 <div className="hero-badge cyber-badge">
-                  <span className="cyber-live-dot"></span>
                   <FaShieldAlt style={{ color: '#4ade80', fontSize: '0.85rem' }} />
-                  <span>SYSTEM OPERATIONAL · COMMUNITY DEFENSE</span>
+                  <span>PhishX URL &amp; Email Defense</span>
                 </div>
 
-                {/* Cyber Title */}
-                <h1 className="hero-title cyber-title">Stop Phishing <br /> Before It Starts.</h1>
+                {/* Hero Title */}
+                <h1 className="hero-title cyber-title">Inspect Suspicious URLs <br /> Before You Click</h1>
 
                 {/* Subtext */}
                 <p className="hero-subtext cyber-subtext">
-                  PhishX uses advanced lexical analysis and Random Forest classifiers to detect deceptive URLs in milliseconds. Protecting individuals and communities from digital threats.
+                  PhishX combines lexical feature analysis, a Random Forest classifier, and domain intelligence to score suspicious links and explain risk indicators.
                 </p>
 
                 {/* Cyber Action Buttons */}
@@ -730,13 +729,7 @@ export default function Dashboard({ onLogout, isLoggedIn, setIsLoggedIn, setEnte
                   </motion.a>
                   
                   <motion.a 
-                    href={isLoggedIn ? "/phyloc" : "#"} 
-                    onClick={(e) => {
-                      if (!isLoggedIn) {
-                        e.preventDefault();
-                        openModal("login", e);
-                      }
-                    }}
+                    href="/phyloc"
                     whileHover={{ 
                       scale: 1.05, 
                       background: 'linear-gradient(135deg, rgba(15, 23, 42, 0.9), rgba(8, 47, 73, 0.9))',
@@ -803,21 +796,21 @@ export default function Dashboard({ onLogout, isLoggedIn, setIsLoggedIn, setEnte
                   <div className="scan-stat-card">
                     <span>Analysis Performed</span>
                     <AnimatedCounter
-                      value={isLoggedIn ? scanHistory.length : 14892}
+                      value={isLoggedIn ? scanHistory.length : 0}
                       color="#3b82f6"
                     />
                   </div>
                   <div className="scan-stat-card">
                     <span>Malicious Blocked</span>
                     <AnimatedCounter
-                      value={isLoggedIn ? scanHistory.filter(s => s.status === "Phishing").length : 4102}
+                      value={isLoggedIn ? scanHistory.filter(s => s.status === "Phishing").length : 0}
                       color="#ef4444"
                     />
                   </div>
                   <div className="scan-stat-card">
                     <span>Verified Safe</span>
                     <AnimatedCounter
-                      value={isLoggedIn ? scanHistory.filter(s => s.status === "Safe").length : 10790}
+                      value={isLoggedIn ? scanHistory.filter(s => s.status === "Safe").length : 0}
                       color="#4ade80"
                     />
                   </div>
@@ -844,10 +837,9 @@ export default function Dashboard({ onLogout, isLoggedIn, setIsLoggedIn, setEnte
             <section id="about" className="glass-section">
               <div className="about-grid">
                 <div className="about-text">
-                  <h2 className="about-title" style={{ fontWeight: 900, marginBottom: '20px', lineHeight: 1.1, fontSize: 'clamp(2.5rem, 4vw, 3.5rem)' }}>Intelligent <br /> Threat Detection.</h2>
+                  <h2 className="about-title" style={{ fontWeight: 900, marginBottom: '20px', lineHeight: 1.1, fontSize: 'clamp(2.5rem, 4vw, 3.5rem)' }}>How URL Analysis <br /> Works</h2>
                   <p style={{ color: '#94a3b8', fontSize: '1.2rem', lineHeight: 1.8 }}>
-                    Modern phishing attacks evolve every hour. Our engine analyzes 15+ lexical features—including entropy,
-                    suspicious keywords, and redirection patterns—to identify the DNA of a threat before it reaches your inbox.
+                    PhishX inspects over 15 lexical signals—including domain entropy, suspicious keywords, and redirection patterns—alongside trusted domain checks before scoring a link.
                   </p>
                   <div className="about-stats-container">
                     <div className="stat-card">
@@ -855,8 +847,8 @@ export default function Dashboard({ onLogout, isLoggedIn, setIsLoggedIn, setEnte
                       <span className="stat-label">Feature Indicators</span>
                     </div>
                     <div className="stat-card">
-                      <strong className="stat-value success">99.4%</strong>
-                      <span className="stat-label">Detection Accuracy</span>
+                      <strong className="stat-value success">3 Layers</strong>
+                      <span className="stat-label">Detection Pipeline</span>
                     </div>
                   </div>
                 </div>
@@ -875,32 +867,28 @@ export default function Dashboard({ onLogout, isLoggedIn, setIsLoggedIn, setEnte
             <section id="features">
               <div className="section-header">
                 <h2 className="section-header-title">Platform Capabilities</h2>
-                <p>Protecting the digital footprint of common people with enterprise-grade technology.</p>
+                <p>Tools for inspecting links, email addresses, and active phishing campaigns.</p>
               </div>
               <div className="grid-3">
                 <div className="feature-card-premium">
                   <div className="feature-icon-wrapper">
                     <FiCpu />
                   </div>
-                  <h3 style={{ fontSize: '1.2rem', marginBottom: '10px' }}>AI Classifier</h3>
+                  <h3 style={{ fontSize: '1.2rem', marginBottom: '10px' }}>ML Classifier</h3>
                   <p style={{ color: '#94a3b8', fontSize: '0.9rem', lineHeight: '1.6' }}>
-                    Our Random Forest model is continuously trained on massive datasets to maintain elite-level precision.
+                    A Random Forest classifier trained on labeled phishing and legitimate URLs scores structural and lexical risk.
                   </p>
                 </div>
 
-                <div className="feature-card-premium" onClick={(e) => {
-                  if (isLoggedIn) {
-                    window.location.href = '/phyloc';
-                  } else {
-                    openModal("login", e);
-                  }
+                <div className="feature-card-premium" onClick={() => {
+                  window.location.href = '/phyloc';
                 }} style={{ cursor: 'pointer' }}>
                   <div className="feature-icon-wrapper" style={{ border: '1px solid rgba(14, 165, 233, 0.3)', background: 'rgba(14, 165, 233, 0.1)', boxShadow: '0 0 20px rgba(14, 165, 233, 0.2)' }}>
                     <FaEnvelopeOpenText style={{ color: '#0ea5e9' }} />
                   </div>
                   <h3 style={{ fontSize: '1.2rem', marginBottom: '10px' }}>Phyloc Email Intelligence</h3>
                   <p style={{ color: '#94a3b8', fontSize: '0.9rem', lineHeight: '1.6' }}>
-                    Deep structural analysis of raw .eml files and headers to intercept zero-day phishing payloads.
+                    Check email addresses for syntax issues, disposable domains, DNS/MX records, and public breach exposure.
                   </p>
                 </div>
 
@@ -910,7 +898,7 @@ export default function Dashboard({ onLogout, isLoggedIn, setIsLoggedIn, setEnte
                   </div>
                   <h3 style={{ fontSize: '1.2rem', marginBottom: '10px' }}>CyberPulse</h3>
                   <p style={{ color: '#94a3b8', fontSize: '0.9rem', lineHeight: '1.6' }}>
-                    Live tracking of global cyberattack vectors, threat origins, and breaking cybersecurity news.
+                    Aggregated feed of phishing campaigns, threat advisories, and cybersecurity news.
                   </p>
                 </div>
 
@@ -920,7 +908,7 @@ export default function Dashboard({ onLogout, isLoggedIn, setIsLoggedIn, setEnte
                   </div>
                   <h3 style={{ fontSize: '1.2rem', marginBottom: '10px' }}>Live AI Analyst</h3>
                   <p style={{ color: '#94a3b8', fontSize: '0.9rem', lineHeight: '1.6' }}>
-                    Powered by Gemini, our interactive AI chat helps you understand scan results instantly with context-aware insights.
+                    Powered by Gemini, the interactive chat answers follow-up questions about scanned URLs and risk flags.
                   </p>
                 </div>
 
@@ -930,7 +918,7 @@ export default function Dashboard({ onLogout, isLoggedIn, setIsLoggedIn, setEnte
                   </div>
                   <h3 style={{ fontSize: '1.2rem', marginBottom: '10px' }}>SecOps Webhooks</h3>
                   <p style={{ color: '#94a3b8', fontSize: '0.9rem', lineHeight: '1.6' }}>
-                    Instant Slack & Microsoft Teams alerts when high-risk phishing payloads are detected in your environment.
+                    Send Slack or Microsoft Teams alerts when a high-risk URL is detected.
                   </p>
                 </div>
 
@@ -1314,7 +1302,7 @@ export default function Dashboard({ onLogout, isLoggedIn, setIsLoggedIn, setEnte
                 </div>
               </div>
               <p style={{ color: '#94a3b8', lineHeight: 1.8, fontSize: '1rem' }}>
-                Next-generation AI phishing detection. A non-commercial project dedicated to securing individuals and communities from digital threats.
+                URL and email phishing detection built for individuals and security teams.
               </p>
               <div style={{ display: 'flex', gap: '20px', marginTop: '30px' }}>
                 <a href="https://github.com/Uditpandya07" target="_blank" rel="noopener noreferrer" className="social-link"><FaGithub /></a>
@@ -1327,12 +1315,7 @@ export default function Dashboard({ onLogout, isLoggedIn, setIsLoggedIn, setEnte
               <div className="footer-col">
                 <h4 style={{ color: '#fff', marginBottom: '20px', fontSize: '1.1rem' }}>Product</h4>
                 <a href="#scan" onClick={() => setView('main')} className="footer-link">Scanner</a>
-                <a href={isLoggedIn ? "/phyloc" : "#"} onClick={(e) => {
-                  if (!isLoggedIn) {
-                    e.preventDefault();
-                    openModal("login", e);
-                  }
-                }} className="footer-link">Phyloc Email Scanner</a>
+                <a href="/phyloc" className="footer-link">Phyloc Email Scanner</a>
                 <a href="#features" onClick={() => setView('main')} className="footer-link">Capabilities</a>
                 <a href="#api" onClick={() => setView('api')} className="footer-link">API (Soon)</a>
                 <a href="#extension" onClick={(e) => handleNavClick(e, 'extension', null)} className="footer-link">Extension</a>
@@ -1389,12 +1372,10 @@ export default function Dashboard({ onLogout, isLoggedIn, setIsLoggedIn, setEnte
         whileHover={{ scale: 1.05, borderColor: "rgba(239, 68, 68, 0.7)" }}
         className="status-pill"
       >
-        <motion.div
-          animate={{ opacity: [0.4, 1, 0.4] }}
-          transition={{ repeat: Infinity, duration: 2 }}
-          style={{ width: '8px', height: '8px', background: '#ef4444', borderRadius: '50%', boxShadow: '0 0 12px #ef4444' }}
+        <div
+          style={{ width: '8px', height: '8px', background: '#ef4444', borderRadius: '50%' }}
         />
-        <span className="status-pill-text" style={{ color: '#f8fafc', fontWeight: 600, letterSpacing: '0.5px' }}>Performance</span>
+        <span className="status-pill-text" style={{ color: '#f8fafc', fontWeight: 600, letterSpacing: '0.5px' }}>Server Cold Start</span>
       </motion.div>
 
       <AnimatePresence>
