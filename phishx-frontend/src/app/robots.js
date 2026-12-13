@@ -1,10 +1,12 @@
+const siteUrl = (process.env.NEXT_PUBLIC_SITE_URL || "https://phishx.com").replace(/\/$/, "");
+
 export default function robots() {
   return {
     rules: {
-      userAgent: '*',
-      allow: '/',
-      disallow: '/api/',
+      userAgent: "*",
+      allow: ["/", "/phyloc"],
+      disallow: "/api/",
     },
-    sitemap: 'https://phishx.com/sitemap.xml',
+    sitemap: `${siteUrl}/sitemap.xml`,
   };
 }
