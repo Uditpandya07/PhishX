@@ -140,29 +140,46 @@ export default function ScanPanel({ isLoggedIn, user, onAuthRequired, onScanComp
   const sendChatMessage = useCallback(async (overrideMsg) => {
     const msg = (overrideMsg || chatInput).trim();
     if (!msg || isChatLoading) return;
+    if (!isConfigured || !API_URL) {
+      const replyTs = formatTimestamp();
+      setChatHistory(prev => [...prev, { role: 'user', content: msg, ts: replyTs }, { role: 'model', content: "AI chat is unavailable because the backend URL is not configured.", ts: replyTs }]);
+      return;
+    }
     if (!overrideMsg) setChatInput("");
     const ts = formatTimestamp();
+    const sanitizedHistory = chatHistory
+      .filter(m => m && (m.role === 'user' || m.role === 'model') && typeof m.content === 'string' && m.content.trim() && !m.isError)
+      .slice(-20)
+      .map(({ role, content }) => ({ role, content: content.trim().slice(0, 2000) }));
+
     setChatHistory(prev => [...prev, { role: 'user', content: msg, ts }]);
     setIsChatLoading(true);
     try {
       const token = sessionStorage.getItem("token");
-      const riskScore = result ? Math.round(result.risk_score) : 0;
+      const riskScore = result ? Math.min(100, Math.max(0, Math.round(Number(result.risk_score) || 0))) : 0;
+      const rawFeatures = result?.features || result?.features_json || {};
+      const triggeredFlags = Array.isArray(rawFeatures.triggered_flags) ? rawFeatures.triggered_flags.slice(0, 20) : [];
+      const scannedUrl = (result?.url || url || "").trim().slice(0, 2048);
+
       const res = await axios.post(`${API_URL}/api/v1/chat/message`, {
-        message: msg,
-        url: url.trim(),
+        message: msg.slice(0, MAX_CHAT_CHARS),
+        url: scannedUrl,
         risk_score: riskScore,
-        features: result?.features || result?.features_json || {},
-        history: chatHistory
+        features: { triggered_flags: triggeredFlags },
+        history: sanitizedHistory
       }, {
         withCredentials: true,
         headers: token ? { Authorization: `Bearer ${token}` } : {}
       });
       const replyTs = formatTimestamp();
-      setChatHistory(prev => [...prev, { role: 'model', content: res.data.reply, ts: replyTs }]);
+      const replyText = res.data?.reply || "I couldn't generate a response. Please try again.";
+      setChatHistory(prev => [...prev, { role: 'model', content: replyText, ts: replyTs }]);
     } catch (err) {
       console.error("Chat error:", err);
       const replyTs = formatTimestamp();
-      setChatHistory(prev => [...prev, { role: 'model', content: "Failed to connect to AI.", ts: replyTs }]);
+      const detail = err?.response?.data?.detail;
+      const errMsg = typeof detail === "string" ? detail : "Failed to connect to AI.";
+      setChatHistory(prev => [...prev, { role: 'model', content: errMsg, ts: replyTs, isError: true }]);
     } finally {
       setIsChatLoading(false);
     }
