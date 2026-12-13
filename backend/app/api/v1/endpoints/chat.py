@@ -54,9 +54,12 @@ class ChatRequest(BaseModel):
     @field_validator("features")
     @classmethod
     def validate_features(cls, v: Dict[str, Any]) -> Dict[str, Any]:
-        # Limit feature dict size to prevent payload bloat
+        # Keep only compact relevant fields if full scan feature payload is oversized
         if len(str(v)) > 5000:
-            raise ValueError("Features payload too large.")
+            compact = {"triggered_flags": v.get("triggered_flags", [])[:20]} if isinstance(v, dict) else {}
+            if len(str(compact)) > 5000:
+                raise ValueError("Features payload too large.")
+            return compact
         return v
 
 
