@@ -11,7 +11,7 @@ const plans = [
     id: "free",
     name: "Standard",
     price: "₹0",
-    features: ["Unlimited Scans", "AI Classification", "Scan History", "Community Support"],
+    features: ["URL & Email Scanning", "ML Classification", "Scan History", "Community Support"],
     buttonText: "Current Plan",
     disabled: true,
   },
@@ -19,13 +19,13 @@ const plans = [
       id: 'pro',
       name: 'Pro',
       price: '₹999',
-      description: 'Advanced protection for professionals',
+      description: 'Expanded limits and automated alerts',
       features: [
-        'Advanced AI Analysis',
-        'Unlimited Scans',
-        'Priority Support',
-        'Detailed Reports',
-        'API Access (100 req/day)'
+        'Heuristic & AI Threat Explanations',
+        'Higher Scan Limits',
+        'SecOps Webhooks (Slack & Teams)',
+        'Bulk Phyloc Email Scanning',
+        'Priority Support'
       ],
       buttonText: "Upgrade to Pro",
       highlight: true
@@ -34,14 +34,12 @@ const plans = [
       id: 'enterprise',
       name: 'Enterprise',
       price: '₹4,999',
-      description: 'Custom solutions for teams',
+      description: 'For security teams and organizations',
       features: [
         'Everything in Pro',
-        'Custom Integrations',
-        '24/7 Phone Support',
-        'Dedicated Account Manager',
-        'Unlimited API Access',
-        'Custom Training Models'
+        'Team Access Controls',
+        'Custom Webhook Workflows',
+        'Priority Support'
       ],
       buttonText: "Upgrade to Enterprise"
     }
@@ -123,7 +121,6 @@ export default function PricingCards({ user }) {
             className={`pricing-card glass-panel ${plan.highlight ? 'highlight' : ''}`}
             whileHover={{ translateY: -10 }}
           >
-            {plan.highlight && <div className="popular-tag">Most Popular</div>}
             <h3>{plan.name}</h3>
             <div className="price">{plan.price}<span>/mo</span></div>
             <ul className="features-list">
