@@ -87,8 +87,7 @@ export default function AnalyticsPage() {
     >
       <header style={{ textAlign: 'center', marginBottom: '50px' }}>
         {/* Simulation Badge */}
-        <div style={{ display: 'inline-flex', alignItems: 'center', gap: '8px', background: 'rgba(245, 158, 11, 0.1)', border: '1px solid rgba(245, 158, 11, 0.3)', padding: '6px 12px', borderRadius: '20px', color: '#fcd34d', fontSize: '0.8rem', fontWeight: 600, backdropFilter: 'blur(10px)', marginBottom: '25px' }}>
-          <div style={{ width: '8px', height: '8px', borderRadius: '50%', background: '#f59e0b', boxShadow: '0 0 10px #f59e0b', animation: 'pulse 2s infinite' }}></div>
+        <div style={{ display: 'inline-flex', alignItems: 'center', gap: '8px', background: 'rgba(245, 158, 11, 0.1)', border: '1px solid rgba(245, 158, 11, 0.3)', padding: '6px 12px', borderRadius: '8px', color: '#fcd34d', fontSize: '0.8rem', fontWeight: 600, marginBottom: '25px' }}>
           SIMULATION MODE
         </div>
         <br/>
