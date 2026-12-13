@@ -3,7 +3,7 @@ import { Menu, X, ArrowLeft } from 'lucide-react';
 import { motion, AnimatePresence } from 'framer-motion';
 import PhylocLogo from './PhylocLogo';
 
-export default function Navigation({ profileName, activeView, setActiveView, onSignOut }) {
+export default function Navigation({ profileName, activeView, setActiveView, onSignOut, isAuthenticated = true, onOpenAuth }) {
   const [isMobileMenuOpen, setIsMobileMenuOpen] = useState(false);
 
   const navItems = [
@@ -52,6 +52,22 @@ export default function Navigation({ profileName, activeView, setActiveView, onS
         </div>
         
         <div className="nav-actions">
+          {!isAuthenticated && onOpenAuth && (
+            <button
+              onClick={onOpenAuth}
+              className="desktop-only"
+              style={{
+                display: 'flex', alignItems: 'center', gap: '8px',
+                padding: '8px 16px', borderRadius: '999px',
+                background: 'rgba(14, 165, 233, 0.15)',
+                border: '1px solid rgba(14, 165, 233, 0.45)',
+                color: '#38bdf8', fontSize: '0.85rem',
+                fontWeight: 600, cursor: 'pointer', transition: 'all 0.2s'
+              }}
+            >
+              Sign In
+            </button>
+          )}
           <a
             href="/"
             className="desktop-only"
@@ -111,6 +127,25 @@ export default function Navigation({ profileName, activeView, setActiveView, onS
                 ))}
                 
                 <div style={{ height: '1px', background: 'var(--border)', margin: '15px 0' }} />
+
+                {!isAuthenticated && onOpenAuth && (
+                  <button
+                    onClick={() => {
+                      setIsMobileMenuOpen(false);
+                      onOpenAuth();
+                    }}
+                    style={{
+                      display: 'flex', alignItems: 'center', justifyContent: 'center',
+                      width: '100%', padding: '12px 16px', borderRadius: '8px',
+                      background: 'rgba(14, 165, 233, 0.15)',
+                      border: '1px solid rgba(14, 165, 233, 0.45)',
+                      color: '#38bdf8', fontSize: '1rem', fontWeight: 600,
+                      cursor: 'pointer', marginBottom: '8px'
+                    }}
+                  >
+                    Sign In / Register
+                  </button>
+                )}
                 
                 <a
                   href="/"

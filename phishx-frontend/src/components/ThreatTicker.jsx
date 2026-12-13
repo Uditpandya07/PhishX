@@ -4,11 +4,11 @@ import { useEffect, useState } from "react";
 import { FaShieldAlt, FaExclamationTriangle, FaCheckCircle } from "react-icons/fa";
 
 const THREATS = [
-  { icon: <FaExclamationTriangle className="text-amber-500" />, text: "HIGH RISK: phishing-paypal-secure.xyz detected in London" },
-  { icon: <FaShieldAlt className="text-blue-500" />, text: "SYSTEM: Deep Analysis Engine online and analyzing..." },
-  { icon: <FaCheckCircle className="text-emerald-500" />, text: "SAFE: Google Drive oauth token validated" },
-  { icon: <FaExclamationTriangle className="text-rose-500" />, text: "CRITICAL: Credential harvesting attempt blocked (IP: 192.168.1.1)" },
-  { icon: <FaShieldAlt className="text-blue-500" />, text: "SYSTEM: 10,243 domains scanned in the last hour" },
+  { icon: <FaExclamationTriangle className="text-amber-500" />, text: "HEURISTIC: Typosquatting & high-risk TLD checks active" },
+  { icon: <FaShieldAlt className="text-blue-500" />, text: "ENGINE: Lexical feature extraction & Random Forest classifier ready" },
+  { icon: <FaCheckCircle className="text-emerald-500" />, text: "WHITELIST: Top 10k trusted domain verification enabled" },
+  { icon: <FaExclamationTriangle className="text-rose-500" />, text: "PHYLOC: Email syntax, DNS/MX & breach exposure checks available" },
+  { icon: <FaShieldAlt className="text-blue-500" />, text: "INTEL: VirusTotal & Gemini threat explanation integration active" },
 ];
 
 export default function ThreatTicker() {
@@ -47,15 +47,8 @@ export default function ThreatTicker() {
         color: '#94a3b8', fontWeight: 600, alignItems: 'center', whiteSpace: 'nowrap'
       }}>
         <span style={{ color: '#10b981', marginRight: '16px', display: 'flex', alignItems: 'center' }}>
-          <span style={{ position: 'relative', display: 'flex', height: '8px', width: '8px', marginRight: '8px' }}>
-            <span style={{
-              position: 'absolute', display: 'inline-flex', height: '100%', width: '100%',
-              borderRadius: '9999px', backgroundColor: '#34d399', opacity: 0.75,
-              animation: 'ping 1s cubic-bezier(0, 0, 0.2, 1) infinite'
-            }}></span>
-            <span style={{ position: 'relative', display: 'inline-flex', borderRadius: '9999px', height: '8px', width: '8px', backgroundColor: '#10b981' }}></span>
-          </span>
-          LIVE FEED:
+          <span style={{ display: 'inline-flex', borderRadius: '9999px', height: '7px', width: '7px', backgroundColor: '#10b981', marginRight: '8px' }}></span>
+          SIGNALS:
         </span>
         
         <div style={{ display: 'flex', gap: '3rem' }}>
@@ -74,14 +67,6 @@ export default function ThreatTicker() {
           ))}
         </div>
       </div>
-      <style>{`
-        @keyframes ping {
-          75%, 100% {
-            transform: scale(2);
-            opacity: 0;
-          }
-        }
-      `}</style>
     </div>
   );
 }

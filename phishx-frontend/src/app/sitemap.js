@@ -1,21 +1,30 @@
+const siteUrl = (process.env.NEXT_PUBLIC_SITE_URL || "https://phishx.com").replace(/\/$/, "");
+
 export default function sitemap() {
+  const now = new Date();
   return [
     {
-      url: 'https://phishx.com',
-      lastModified: new Date(),
-      changeFrequency: 'weekly',
+      url: siteUrl,
+      lastModified: now,
+      changeFrequency: "weekly",
       priority: 1,
     },
     {
-      url: 'https://phishx.com/privacy-policy',
-      lastModified: new Date(),
-      changeFrequency: 'monthly',
+      url: `${siteUrl}/phyloc`,
+      lastModified: now,
+      changeFrequency: "weekly",
+      priority: 0.95,
+    },
+    {
+      url: `${siteUrl}/privacy-policy`,
+      lastModified: now,
+      changeFrequency: "monthly",
       priority: 0.8,
     },
     {
-      url: 'https://phishx.com/terms-of-service',
-      lastModified: new Date(),
-      changeFrequency: 'monthly',
+      url: `${siteUrl}/terms-of-service`,
+      lastModified: now,
+      changeFrequency: "monthly",
       priority: 0.8,
     },
   ];

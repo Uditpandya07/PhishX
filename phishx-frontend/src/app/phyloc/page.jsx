@@ -37,6 +37,12 @@ export default function PhylocPage() {
   const [toast, setToast] = useState("");
   const [profileName, setProfileName] = useState("");
   const [isAuthModalOpen, setIsAuthModalOpen] = useState(false);
+  const [freeEmailScansUsed, setFreeEmailScansUsed] = useState(0);
+
+  useEffect(() => {
+    const used = parseInt(localStorage.getItem("freeEmailScansUsed") || "0", 10);
+    setFreeEmailScansUsed(Number.isNaN(used) ? 0 : used);
+  }, []);
 
   useEffect(() => {
     const t = setTimeout(() => setShowSplash(false), 2500);
@@ -116,12 +122,28 @@ export default function PhylocPage() {
     if (e) e.preventDefault();
     if (!lookupEmail) return;
 
+    if (!session) {
+      const used = parseInt(localStorage.getItem("freeEmailScansUsed") || "0", 10);
+      if (used >= 1) {
+        setToast("Free email scan limit reached. Please sign in or register to continue.");
+        setIsAuthModalOpen(true);
+        return;
+      }
+    }
+
     setLookupLoading(true);
     setLookupResult(null);
     try {
       const { data } = await axios.post(`${API_URL}/api/v1/phyloc/lookups`, { email: lookupEmail });
       setLookupResult(data.lookup);
       setActiveView("results");
+
+      if (!session) {
+        const used = parseInt(localStorage.getItem("freeEmailScansUsed") || "0", 10);
+        const nextUsed = used + 1;
+        localStorage.setItem("freeEmailScansUsed", nextUsed.toString());
+        setFreeEmailScansUsed(nextUsed);
+      }
       
       // Refresh dashboard background silently
       if (session) {
@@ -137,6 +159,16 @@ export default function PhylocPage() {
     }
   }
 
+  function handleSelectView(nextView) {
+    const authRequiredViews = ["threat-feed", "bulk", "export", "admin"];
+    if (!session && authRequiredViews.includes(nextView)) {
+      setToast("Please sign in or register to access this feature.");
+      setIsAuthModalOpen(true);
+      return;
+    }
+    setActiveView(nextView);
+  }
+
   function onSignOut() {
     axios.post(`${API_URL}/api/v1/auth/logout`).catch(() => {});
     localStorage.removeItem("phishx_token");
@@ -145,12 +177,12 @@ export default function PhylocPage() {
     setToast("Signed out.");
   }
 
-  if (showSplash) {
-    return (
-      <>
-        <LiquidBackground />
+  return (
+    <>
+      <LiquidBackground />
+      {showSplash && (
         <div style={{
-          position: 'fixed', inset: 0, 
+          position: 'fixed', inset: 0,
           backgroundColor: '#000000',
           display: 'flex', flexDirection: 'column', alignItems: 'center', justifyContent: 'center',
           zIndex: 9999
@@ -163,94 +195,63 @@ export default function PhylocPage() {
             <PhylocLogo size={100} showText={true} />
           </motion.div>
         </div>
-      </>
-    );
-  }
-
-  if (loading) {
-    return (
-      <>
-        <LiquidBackground />
-        <div className="login-container" style={{ display: 'flex', height: '100vh', alignItems: 'center', justifyContent: 'center' }}>
-          <PhylocLogo size={64} showText={false} />
-        </div>
-      </>
-    );
-  }
-
-  if (!session) {
-    return (
-      <>
-        <LiquidBackground />
-        <div className="login-container" style={{ display: 'flex', flexDirection: 'column', height: '100vh', alignItems: 'center', justifyContent: 'center' }}>
-          <PhylocLogo size={64} showText={true} />
-          <motion.div 
-            initial={{ opacity: 0, y: 20 }}
-            animate={{ opacity: 1, y: 0 }}
-            className="glass-panel login-card"
-            style={{ padding: '48px', marginTop: '40px', maxWidth: '450px', textAlign: 'center' }}
-          >
-            <h2 style={{ margin: '0 0 16px 0', fontSize: '1.5rem', color: '#fff' }}>Sign in to continue</h2>
-            <p style={{ color: 'var(--text-secondary)', marginBottom: '32px', lineHeight: 1.6 }}>
-              Phyloc Email Intelligence is now exclusively available through the PhishX platform. Please log in to your PhishX account to use the scanner.
-            </p>
-            <button 
-              onClick={() => window.location.href = '/'}
-              className="btn-primary"
-              style={{ 
-                display: 'inline-flex', 
-                alignItems: 'center', 
-                justifyContent: 'center', 
-                padding: '14px 28px', 
-                fontSize: '1rem', 
-                width: '100%', 
-                textDecoration: 'none',
-                fontWeight: 600,
-                cursor: 'pointer'
-              }}
-            >
-              Go to PhishX Login
-            </button>
-            <div style={{ marginTop: '24px' }}>
-              <a 
-                href="/"
-                style={{ color: 'var(--text-tertiary)', textDecoration: 'none', fontSize: '0.9rem' }}
-              >
-                Return to PhishX Home
-              </a>
-            </div>
-          </motion.div>
-        </div>
-        
-        <AuthModal 
-          isOpen={isAuthModalOpen} 
-          onClose={() => setIsAuthModalOpen(false)} 
-          initialMode="login" 
-          onLoginSuccess={() => window.location.reload()} 
-        />
-      </>
-    );
-  }
-
-  return (
-    <>
-      <LiquidBackground />
+      )}
       <div className="app-shell" style={{ padding: '20px', minHeight: '100vh', display: 'flex', flexDirection: 'column' }}>
         <Navigation 
           profileName={profileName}
           activeView={activeView}
-          setActiveView={setActiveView}
+          setActiveView={handleSelectView}
           onSignOut={onSignOut}
+          isAuthenticated={Boolean(session)}
+          onOpenAuth={() => setIsAuthModalOpen(true)}
         />
         
         <main className="page-shell" style={{ flex: 1, marginTop: '20px' }}>
           {(activeView === "dashboard" || activeView === "results") && (
-            <HeroSearch 
-              lookupEmail={lookupEmail} 
-              setLookupEmail={setLookupEmail} 
-              handleAnalyze={handleAnalyze} 
-              lookupLoading={lookupLoading} 
-            />
+            <>
+              <HeroSearch 
+                lookupEmail={lookupEmail} 
+                setLookupEmail={setLookupEmail} 
+                handleAnalyze={handleAnalyze} 
+                lookupLoading={lookupLoading} 
+              />
+              {!session && (
+                <div style={{
+                  display: 'flex',
+                  alignItems: 'center',
+                  justifyContent: 'center',
+                  gap: '10px',
+                  marginTop: '-12px',
+                  marginBottom: '24px',
+                  fontSize: '0.85rem',
+                  color: 'var(--text-secondary)',
+                  flexWrap: 'wrap'
+                }}>
+                  {freeEmailScansUsed < 1 ? (
+                    <span>1 free guest email scan available — no sign-in required.</span>
+                  ) : (
+                    <>
+                      <span>Free guest email scan used.</span>
+                      <button
+                        type="button"
+                        onClick={() => setIsAuthModalOpen(true)}
+                        style={{
+                          background: 'none',
+                          border: 'none',
+                          padding: 0,
+                          color: '#38bdf8',
+                          fontWeight: 600,
+                          cursor: 'pointer',
+                          textDecoration: 'underline'
+                        }}
+                      >
+                        Sign in or register for unlimited scans
+                      </button>
+                    </>
+                  )}
+                </div>
+              )}
+            </>
           )}
 
           {activeView === "dashboard" && dashboard && (
@@ -302,7 +303,7 @@ export default function PhylocPage() {
               <PhylocLogo size={24} showText={true} />
             </div>
             <p style={{ color: 'var(--text-secondary)', fontSize: '0.9rem', margin: 0, lineHeight: 1.6 }}>
-              Enterprise-grade email threat intelligence for modern security operations.
+              Email threat intelligence and verification by PhishX.
             </p>
           </div>
           
@@ -320,13 +321,19 @@ export default function PhylocPage() {
             </div>
             <div>
               <div style={{ color: 'var(--text-secondary)', fontSize: '0.85rem' }}>© {new Date().getFullYear()} PhishX.</div>
-              <div style={{ color: 'var(--text-tertiary)', fontSize: '0.75rem', marginTop: '4px' }}>SOC 2 Type II Compliant</div>
             </div>
           </div>
         </footer>
 
-        {toast && <div className="toast" style={{ position: 'fixed', bottom: '20px', background: '#333', padding: '10px 20px', borderRadius: '8px', color: '#fff' }}>{toast}</div>}
+        {toast && <div className="toast" style={{ position: 'fixed', bottom: '20px', right: '20px', zIndex: 1000, background: '#1e293b', border: '1px solid rgba(56, 189, 248, 0.35)', padding: '12px 20px', borderRadius: '10px', color: '#fff', boxShadow: '0 8px 24px rgba(0,0,0,0.4)' }}>{toast}</div>}
       </div>
+
+      <AuthModal 
+        isOpen={isAuthModalOpen} 
+        onClose={() => setIsAuthModalOpen(false)} 
+        initialMode="login" 
+        onLoginSuccess={() => window.location.reload()} 
+      />
     </>
   );
 }

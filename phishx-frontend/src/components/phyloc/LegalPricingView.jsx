@@ -6,7 +6,7 @@ const LEGAL_DOCS = [
     title: "1. Terms of Service & Acceptable Use Policy",
     subtitle: "Effective January 1, 2025. Legally Binding Agreement.",
     points: [
-      "1.1. Service Provision: Phyloc Email Intelligence is an autonomous threat intelligence service provided as a feature of the PhishX platform, operated exclusively by PhishX.",
+      "1.1. Service Provision: Phyloc Email Intelligence is an email threat intelligence product by PhishX.",
       "1.2. Lawful Basis for Use: You represent and warrant that you possess the explicit, documented, and lawful authority to process and query the specific email addresses submitted to the Phyloc engine, pursuant to applicable cybersecurity or internal IT policies.",
       "1.3. Prohibited Conduct (Abuse): Automated abuse, unauthorized mass scraping, reverse-engineering of the trust scoring algorithm, and the utilization of scan results for unsolicited marketing (spam) or harassment are strictly prohibited and will result in immediate termination of the PhishX account.",
       "1.4. Disclaimers of Warranties: The Phyloc engine provides heuristic and OSINT-based intelligence 'AS IS' and 'AS AVAILABLE'. PhishX expressly disclaims all implied warranties of accuracy, merchantability, and fitness for a particular purpose.",
@@ -20,9 +20,9 @@ const LEGAL_DOCS = [
     points: [
       "2.1. Data Collection: When utilizing the Phyloc engine, the specific email address queried, the resulting intelligence verdict, and associated metadata (e.g., timestamps) are securely stored in your PhishX account's encrypted scan history.",
       "2.2. Third-Party Sub-processors: Phyloc dynamically queries external OSINT databases (e.g., EmailRep, LeakCheck, XposedOrNot). By using this service, you acknowledge that queried email addresses may be transmitted securely to these authorized sub-processors. We do not sell your data.",
-      "2.3. Zero-Knowledge Infrastructure: DNS, MX, and SMTP banner verifications are performed autonomously from our edge infrastructure. PhishX actively masks your origin IP, ensuring the target mail server is unaware of the scanning entity.",
+      "2.3. Server-Side Verification: DNS, MX, and OSINT checks are executed from the PhishX backend server rather than directly from your browser.",
       "2.4. Data Subject Rights (GDPR/CCPA): As the data controller, you are responsible for handling data subject access requests (DSARs). PhishX, acting as the data processor, provides API endpoints and dashboard controls to manually delete specific records from your scan history to comply with the 'Right to Be Forgotten'.",
-      "2.5. Security Measures: All data in transit is encrypted using TLS 1.3. Data at rest is encrypted using AES-256 block-level encryption."
+      "2.5. Security Measures: Data in transit is encrypted over HTTPS/TLS, and account history is scoped to the authenticated user."
     ]
   },
   {
@@ -30,7 +30,7 @@ const LEGAL_DOCS = [
     subtitle: "Enterprise Data Governance",
     points: [
       "3.1. Standard Retention: Scan results and intelligence logs are retained within your PhishX dashboard for the lifetime of your active subscription unless manually purged.",
-      "3.2. Account Termination: Upon cancellation or deletion of your PhishX account, all associated scan history, raw logs, and PII are permanently cryptographically purged within thirty (30) days in accordance with SOC 2 compliance standards.",
+      "3.2. Account Termination: Upon deletion of your PhishX account, associated scan history and PII are scheduled for permanent removal within thirty (30) days.",
       "3.3. Aggregate Analytics: PhishX reserves the right to retain anonymized, aggregate metrics (e.g., global malicious domain trends, average trust scores) indefinitely for the purpose of training the autonomous threat engine.",
       "3.4. Incident Notification: In the event of a confirmed data breach compromising Phyloc scan histories, PhishX will notify the primary account administrator within 72 hours, detailing the scope of the incident and mitigation steps."
     ]
@@ -72,9 +72,9 @@ export default function LegalPricingView({ activeView }) {
               See PhishX<span style={{ fontSize: '1rem', color: 'var(--text-secondary)' }}> for pricing</span>
             </div>
             <ul style={{ listStyle: 'none', padding: 0, margin: '0 0 32px 0', display: 'flex', flexDirection: 'column', gap: '16px', flex: 1 }}>
-              <li style={{ display: 'flex', gap: '8px' }}><CheckCircle2 size={18} color="var(--safe)" /> Unlimited Email Scans</li>
+              <li style={{ display: 'flex', gap: '8px' }}><CheckCircle2 size={18} color="var(--safe)" /> Higher Scan Limits</li>
               <li style={{ display: 'flex', gap: '8px' }}><CheckCircle2 size={18} color="var(--safe)" /> Full History &amp; Dashboard</li>
-              <li style={{ display: 'flex', gap: '8px' }}><CheckCircle2 size={18} color="var(--safe)" /> Priority API Access</li>
+              <li style={{ display: 'flex', gap: '8px' }}><CheckCircle2 size={18} color="var(--safe)" /> Bulk Email Scanning</li>
             </ul>
             <a href="/" style={{ display: 'inline-flex', alignItems: 'center', justifyContent: 'center', gap: '8px', padding: '12px', borderRadius: 'var(--radius-md)', background: 'var(--accent)', color: '#fff', textDecoration: 'none', fontWeight: 600 }}>
               Upgrade on PhishX <ExternalLink size={16} />
@@ -83,14 +83,13 @@ export default function LegalPricingView({ activeView }) {
 
           {/* Enterprise Plan */}
           <div className="glass-panel" style={{ padding: 'clamp(20px, 5vw, 40px)', display: 'flex', flexDirection: 'column', border: '1px solid var(--accent)' }}>
-            <div style={{ background: 'var(--accent)', color: '#000', fontSize: '0.8rem', fontWeight: 700, padding: '4px 12px', borderRadius: '999px', alignSelf: 'flex-start', marginBottom: '16px' }}>MOST POPULAR</div>
             <h3 className="text-subtitle" style={{ margin: '0 0 8px 0' }}>PhishX Enterprise</h3>
             <div className="text-price" style={{ fontWeight: 700, margin: '0 0 24px 0' }}>Custom</div>
             <ul style={{ listStyle: 'none', padding: 0, margin: '0 0 32px 0', display: 'flex', flexDirection: 'column', gap: '16px', flex: 1 }}>
               <li style={{ display: 'flex', gap: '8px' }}><CheckCircle2 size={18} color="var(--accent)" /> All Pro Features</li>
-              <li style={{ display: 'flex', gap: '8px' }}><CheckCircle2 size={18} color="var(--accent)" /> SSO &amp; Advanced Audit Trails</li>
-              <li style={{ display: 'flex', gap: '8px' }}><CheckCircle2 size={18} color="var(--accent)" /> Dedicated Success Manager</li>
-              <li style={{ display: 'flex', gap: '8px' }}><CheckCircle2 size={18} color="var(--accent)" /> Custom SLA</li>
+              <li style={{ display: 'flex', gap: '8px' }}><CheckCircle2 size={18} color="var(--accent)" /> Team Access Controls</li>
+              <li style={{ display: 'flex', gap: '8px' }}><CheckCircle2 size={18} color="var(--accent)" /> Custom Webhook Integrations</li>
+              <li style={{ display: 'flex', gap: '8px' }}><CheckCircle2 size={18} color="var(--accent)" /> Priority Support</li>
             </ul>
             <a href="/" style={{ display: 'inline-flex', alignItems: 'center', justifyContent: 'center', gap: '8px', padding: '12px', borderRadius: 'var(--radius-md)', background: 'var(--accent)', color: '#fff', textDecoration: 'none', fontWeight: 600 }}>
               Contact Sales <ExternalLink size={16} />

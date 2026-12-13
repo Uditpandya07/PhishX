@@ -1,7 +1,10 @@
 import secrets
+from pathlib import Path
 from typing import Any, Dict, List, Optional, Union
 from pydantic import AnyHttpUrl, EmailStr, PostgresDsn, validator
 from pydantic_settings import BaseSettings
+
+_ROOT_ENV_FILE = str(Path(__file__).resolve().parents[3] / ".env")
 
 class Settings(BaseSettings):
     PROJECT_NAME: str = "PhishX"
@@ -54,7 +57,7 @@ class Settings(BaseSettings):
     REDIS_URL: str = "redis://localhost:6379/0"
 
     # Model Integrity
-    EXPECTED_MODEL_HASH: str = "739945148ca726f64cd8df600077b8440cd0b0052d9e447555346f3286631b8d"
+    EXPECTED_MODEL_HASH: str = "93e7155e276cbc2530e77809b8715138ba195f06dbe60c60021b819f58486df3"
     MODEL_PATH: str = "../model/phishing_model.pkl" # Relative to project root or absolute
 
     # Sentry
@@ -79,7 +82,7 @@ class Settings(BaseSettings):
 
     class Config:
         case_sensitive = True
-        env_file = "../.env"
+        env_file = (_ROOT_ENV_FILE, ".env", "../.env")
         extra = "ignore"
 
 settings = Settings()

@@ -86,13 +86,12 @@ export default function TermsOfService({ onContactSupport }) {
         </section>
 
         <section>
-          <h3><FaEnvelope /> 8. Phyloc Email Scanner & API Usage</h3>
+          <h3><FaEnvelope /> 8. Phyloc Email Intelligence & API Usage</h3>
           <p>
-            The Phyloc Email Scanner feature allows users to parse and analyze email content for malicious intent. 
-            By utilizing this feature (whether via the UI or the backend API), you warrant that you possess the lawful 
-            authorization to upload, parse, and analyze the contents of the submitted emails. You agree not to upload 
-            emails containing sensitive financial data, trade secrets, or unredacted confidential information. PhishX 
-            assumes no liability for the inadvertent exposure of sensitive data submitted through the Phyloc scanner.
+            Phyloc allows users to evaluate email addresses for risk indicators, domain configuration, and breach exposure. 
+            By using Phyloc (via the web interface or API), you warrant that you have lawful authorization to query the 
+            submitted email addresses. Do not submit confidential personal records where prohibited by law or policy. 
+            PhishX is not liable for unauthorized queries submitted through your account.
           </p>
         </section>
 
