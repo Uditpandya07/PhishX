@@ -13,7 +13,7 @@ export default function CreatorPage() {
     >
       <div className="section-header">
         <h1 className="hero-title" style={{ fontSize: '4rem' }}>The Creator's Vision</h1>
-        <p>The story behind PhishX and the journey of building a next-gen security tool.</p>
+        <p>The story behind PhishX and building a practical phishing defense platform.</p>
       </div>
 
       <div className="creator-grid">
@@ -64,8 +64,8 @@ export default function CreatorPage() {
               <h3>The Vision</h3>
             </div>
             <p>
-              Cybersecurity should be accessible, seamless, and proactive. My vision for PhishX is to provide a 
-              reliable, high-performance tool that empowers users to navigate the web safely and confidently.
+              Cybersecurity tools should be clear, accessible, and reliable. My goal for PhishX is to give users 
+              straightforward risk signals so they can evaluate suspicious links and emails with better context.
             </p>
             <p>
               I am committed to the continuous improvement of the platform, ensuring the AI model evolves alongside 
@@ -86,7 +86,7 @@ export default function CreatorPage() {
                 Get In Touch <FaExternalLinkAlt style={{ fontSize: '0.8rem' }} />
               </a>
               <a 
-                href="https://uditpandya07.github.io/PHISHTRA-DEMO/" 
+                href="https://phishtra.amplify.app/" 
                 target="_blank" 
                 rel="noreferrer" 
                 className="phishtra-btn"
