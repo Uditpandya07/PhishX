@@ -59,11 +59,10 @@ export default function PrivacyPolicy() {
         </section>
 
         <section>
-          <h3><FaCookieBite /> 5. Cookies & Tracking Technologies</h3>
+          <h3><FaCookieBite /> 5. Cookies & Analytics</h3>
           <p>
-            We deploy strictly necessary, encrypted HTTP-only session cookies required for authentication. 
-            We explicitly prohibit third-party marketing pixels, invasive trackers, and cross-origin data 
-            mining scripts on our platform. 
+            We use HTTP-only session cookies for authentication and session security. We also use Google Analytics 
+            to measure aggregate site traffic. We do not sell your personal information or run third-party ad-targeting trackers.
           </p>
         </section>
 
@@ -86,21 +85,18 @@ export default function PrivacyPolicy() {
         <section>
           <h3><FaLock /> 7. Data Security & Storage</h3>
           <p>
-            Data transit is protected via TLS 1.3 encryption. At-rest data is safeguarded using industry-standard 
-            AES-256 encryption. We employ strict Role-Based Access Controls (RBAC) ensuring your scan history 
-            remains isolated and inaccessible to unauthorized parties.
+            Data in transit is protected via HTTPS/TLS. We enforce role-based and user-scoped access controls so 
+            your scan history remains isolated to your authenticated account.
           </p>
         </section>
 
         <section>
           <h3><FaEnvelope /> 8. Phyloc Email Analysis Data Processing</h3>
           <p>
-            When utilizing the Phyloc Email Scanner, users upload raw `.eml` files or paste email contents (headers, bodies). 
-            PhishX acts strictly as a transient processor for this data. The email content is parsed in-memory strictly for 
-            extracting observables (URLs, sender reputation, language models). <strong>We do not permanently store the body 
-            content of your emails.</strong> Only the extracted malicious indicators and calculated risk scores are retained 
-            in your dashboard history. You are solely responsible for ensuring you have consent to process the PII of the 
-            senders/recipients contained within the emails you submit.
+            When using Phyloc, submitted email addresses are checked for syntax, disposable domain status, DNS/MX records, 
+            and public breach exposure via third-party OSINT providers. Guest lookups are not stored in an account history. 
+            For signed-in users, the queried email address, trust score, verdict, and analysis result are saved to your 
+            account history. You are responsible for ensuring you have lawful authority to query the email addresses you submit.
           </p>
         </section>
 
