@@ -1,7 +1,7 @@
 from typing import Generator, Optional
 from fastapi import Depends, HTTPException, status, Request
 from fastapi.security import OAuth2PasswordBearer
-from jose import jwt
+import jwt
 from pydantic import ValidationError
 from sqlalchemy.orm import Session
 from app.db.session import SessionLocal
@@ -45,7 +45,7 @@ def get_current_user(
         if not user_id:
             raise HTTPException(status_code=403, detail="Invalid token: missing sub")
             
-    except (jwt.JWTError, ValidationError) as e:
+    except (jwt.PyJWTError, ValidationError) as e:
         import logging
         logging.getLogger(__name__).warning(f"Token validation failed: {e}")
         raise HTTPException(
