@@ -37,6 +37,11 @@
     "globals": "^16.5.0",
     "tailwindcss": "^4.2.0"
   },
+  "overrides": {
+    "next": {
+      "postcss": "^8.5.23"
+    }
+  },
   "reactDoctor": {
     "warnings": false
   }
