@@ -1,23 +1,10 @@
 import { useMemo, useState } from "react";
 import { formatCompact, formatMonth } from "../lib/format";
 import { useWidth } from "../lib/hooks";
+import { passwordOf } from "../lib/passwords";
 import { Button, TableFrame } from "./ui";
 
 const FIRST = 12;
-
-const PASSWORDS = {
-  plaintext: { label: "In plain text", tone: "critical" },
-  easytocrack: { label: "Weakly protected", tone: "high" },
-  hardtocrack: { label: "Well protected", tone: "safe" },
-  unknown: { label: "Not known", tone: "safe" },
-};
-
-function passwordOf(breach) {
-  if (breach.stolenByMalware) return { label: "Taken by malware", tone: "critical" };
-  if (!breach.exposedData) return PASSWORDS.unknown;
-  const leaked = breach.exposedData.some((kind) => kind.toLowerCase().includes("password"));
-  return leaked ? PASSWORDS[breach.passwordRisk] || PASSWORDS.unknown : { label: "Not exposed", tone: "safe" };
-}
 
 export default function BreachRecord({ breaches }) {
   const dated = useMemo(() => breaches.filter((breach) => breach.breachedDate), [breaches]);
@@ -125,14 +112,13 @@ function Timeline({ breaches }) {
       )}
       <p className="legend">
         <span>Bigger means more records taken</span>
-        {["critical", "high"].map((tone) => {
-          const kind = Object.values(PASSWORDS).find((entry) => entry.tone === tone);
-          return breaches.some((breach) => passwordOf(breach).tone === tone) ? (
+        {[["critical", "Passwords in plain text"], ["high", "Passwords weakly protected"]]
+          .filter(([tone]) => breaches.some((breach) => passwordOf(breach).tone === tone))
+          .map(([tone, label]) => (
             <span key={tone}>
-              <i className={`swatch swatch-round fill-${tone}`} /> Passwords {kind.label.toLowerCase()}
+              <i className={`swatch swatch-round fill-${tone}`} /> {label}
             </span>
-          ) : null;
-        })}
+          ))}
       </p>
     </div>
   );

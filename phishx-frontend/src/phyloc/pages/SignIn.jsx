@@ -3,7 +3,7 @@ import { Link, useSearchParams } from "react-router-dom";
 import { API_URL } from "../../apiUrl";
 import { useSession } from "../lib/session";
 import { useSlow, useTitle } from "../lib/hooks";
-import { sampleRecords } from "../lib/crystal";
+import { crystalsOfChecks, sampleRecords } from "../lib/crystal";
 import ByPhishX from "../components/ByPhishX";
 import CheckForm from "../components/CheckForm";
 import FacetEdge from "../components/FacetEdge";
@@ -25,7 +25,7 @@ export default function SignIn() {
   const [error, setError] = useState("");
   const [busy, setBusy] = useState(false);
   const [gemSize] = useState(() => Math.min(88, Math.max(48, (window.innerHeight - 540) / 6)));
-  const sample = useMemo(() => sampleRecords(121), []);
+  const sample = useMemo(() => crystalsOfChecks(sampleRecords(121)), []);
   useTitle(register ? "Create an account" : "Sign in");
 
   const change = (key) => (event) => {
@@ -74,7 +74,7 @@ export default function SignIn() {
             </>
           )}
         </div>
-        <Lattice records={sample} largest={gemSize} decorative />
+        <Lattice crystals={sample} largest={gemSize} decorative />
         <FacetEdge vertical />
       </section>
       <section className="door-form">
