@@ -1,8 +1,5 @@
 import { useEffect, useId, useMemo, useState } from "react";
-import { useNavigate } from "react-router-dom";
 import { buildLattice } from "../lib/crystal";
-import { verdictByName } from "../lib/verdict";
-import { formatDay, plural } from "../lib/format";
 import { useWidth } from "../lib/hooks";
 
 const MOST = 225;
@@ -28,21 +25,18 @@ function Gem({ id, tone }) {
 }
 
 /**
- * Every address checked, set as a crystal from the Phyloc logo. Height is the
- * trust score and colour is the verdict. History lists the same data as a table.
+ * Crystals from the Phyloc logo, set on a lattice. What their height and colour
+ * mean is up to the caller, and so is what opening one does.
  */
-export default function Lattice({ records, largest = 76, decorative = false }) {
+export default function Lattice({ crystals, label, onOpen, largest = 76, rise = 0.95, bed = 0, decorative = false }) {
   const [frame, width] = useWidth();
   const [active, setActive] = useState(null);
-  const navigate = useNavigate();
   const id = useId().replaceAll(":", "");
-  const lattice = useMemo(() => buildLattice(records.slice(0, MOST), width, largest), [records, width, largest]);
+  const lattice = useMemo(() => buildLattice(crystals.slice(0, MOST), width, { largest, rise, bed }), [crystals, width, largest, rise, bed]);
   const headroom = 12;
   const height = lattice.height + headroom;
 
   useEffect(() => setActive(null), [lattice]);
-
-  if (!records.length) return <EmptyLattice />;
 
   const gemAt = (event) => {
     const index = event.target.dataset?.gem;
@@ -56,28 +50,28 @@ export default function Lattice({ records, largest = 76, decorative = false }) {
       const start = active ? active.index : step > 0 ? -1 : count;
       setActive(lattice.gems[(start + step + count) % count]);
     } else if (event.key === "Enter" && active) {
-      navigate(active.record.href);
+      onOpen(active.crystal);
     } else if (event.key === "Escape") {
       setActive(null);
     }
   };
-  const interactive = decorative
+  const interactive = decorative || !crystals.length
     ? { "aria-hidden": true }
     : {
         role: "group",
         tabIndex: 0,
-        "aria-label": `${plural(lattice.gems.length, "address", "addresses")}, one crystal each. Use the arrow keys to move between them and Enter to open one.`,
+        "aria-label": `${label} Use the arrow keys to move between them and Enter to open one.`,
         onPointerOver: (event) => setActive(gemAt(event)),
         onPointerLeave: () => setActive(null),
         onClick: (event) => {
           const gem = gemAt(event);
-          if (gem) navigate(gem.record.href);
+          if (gem) onOpen(gem.crystal);
         },
         onKeyDown,
         onBlur: () => setActive(null),
       };
   const left = width / 2 + lattice.centre;
-  const toneOf = (gem) => (TINTS[gem.verdict] ? gem.verdict : "low");
+  const toneOf = (gem) => (TINTS[gem.crystal.tone] ? gem.crystal.tone : "low");
 
   return (
     <div className="lattice" ref={frame} style={{ height: width ? height : 320 }}>
@@ -93,6 +87,11 @@ export default function Lattice({ records, largest = 76, decorative = false }) {
               )),
             )}
             <path id={`${id}bed`} d="M0-15L35 0L25 35L0 65L-25 35L-35 0Z" />
+            <g id={`${id}glass`}>
+              <polygon points="-35,0 0,15 0,65 -25,35" fillOpacity="0.035" />
+              <polygon points="35,0 0,15 0,65 25,35" fillOpacity="0.015" />
+              <polygon points="0,-15 35,0 0,15 -35,0" fillOpacity="0.07" />
+            </g>
             {Object.keys(TINTS).map((tone) => (
               <Gem key={tone} id={id} tone={tone} />
             ))}
@@ -100,9 +99,17 @@ export default function Lattice({ records, largest = 76, decorative = false }) {
           <g transform={`translate(${left} ${headroom - lattice.top})`}>
             {lattice.painted.map((gem) => {
               const place = `translate(${gem.x.toFixed(1)} ${gem.y.toFixed(1)}) scale(${lattice.scale.toFixed(3)})`;
-              const state = gem === active ? "is-active" : active?.domain === gem.domain ? "is-kin" : "";
+              if (!gem.crystal) {
+                return (
+                  <g key={`glass-${gem.index}`} className="glass">
+                    <use href={`#${id}bed`} transform={place} className="gem-bed" />
+                    <use href={`#${id}glass`} transform={place} />
+                  </g>
+                );
+              }
+              const state = gem === active ? "is-active" : active?.crystal.kin === gem.crystal.kin ? "is-kin" : "";
               return (
-                <g key={gem.record.id} className={`gem ${state}`} style={{ "--ring": gem.ring }}>
+                <g key={gem.crystal.id} className={`gem ${state}`} style={{ "--ring": gem.ring }}>
                   <use href={`#${id}bed`} transform={place} className="gem-bed" />
                   <use href={`#${id}${toneOf(gem)}`} transform={place} className="gem-face" data-gem={gem.index} />
                 </g>
@@ -117,29 +124,11 @@ export default function Lattice({ records, largest = 76, decorative = false }) {
           role="status"
           style={{ left: Math.min(Math.max(left + active.x, 110), width - 110), top: headroom - lattice.top + active.y - 12 * lattice.scale }}
         >
-          <strong>{active.record.email}</strong>
-          <span>
-            {active.record.trustScore} out of 100, {verdictByName(active.record.verdict).label.toLowerCase()}
-          </span>
-          <span className="tooltip-quiet">
-            {active.record.source === "bulk" ? "Bulk check" : "Checked"} on {formatDay(active.record.createdAt)}
-          </span>
+          <strong>{active.crystal.name}</strong>
+          <span>{active.crystal.line}</span>
+          <span className="tooltip-quiet">{active.crystal.quiet}</span>
         </div>
       )}
-    </div>
-  );
-}
-
-// Outlines where the first crystals will go.
-function EmptyLattice() {
-  return (
-    <div className="lattice lattice-empty" aria-hidden="true">
-      <svg viewBox="-110 -52 220 160">
-        {[[0, -30], [-35, -15], [35, -15], [-70, 0], [0, 0], [70, 0], [-35, 15], [35, 15], [0, 30]].map(([x, y]) => (
-          <polygon key={`${x} ${y}`} points="0,-15 35,0 0,15 -35,0" transform={`translate(${x} ${y}) scale(0.92)`} />
-        ))}
-        <path d="M-105 0L-95 35L-70 65L-60 45L-35 80L-25 60L0 95L25 60L35 80L60 45L70 65L95 35L105 0" />
-      </svg>
     </div>
   );
 }

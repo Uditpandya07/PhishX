@@ -517,15 +517,16 @@ td.is-number {
   stroke-width: 5;
   stroke-linejoin: round;
 }
-.lattice-empty svg {
-  width: min(420px, 100%);
-  margin-inline: auto;
-}
-.lattice-empty polygon,
-.lattice-empty path {
-  fill: rgb(255 255 255 / 0.03);
-  stroke: rgb(255 255 255 / 0.32);
+/* Where the next crystals will stand. */
+.glass {
+  fill: #fff;
+  stroke: rgb(255 255 255 / 0.2);
   stroke-width: 0.8;
+  stroke-linejoin: round;
+  pointer-events: none;
+}
+.glass .gem-bed {
+  stroke: none;
 }
 
 /* Shield reading */

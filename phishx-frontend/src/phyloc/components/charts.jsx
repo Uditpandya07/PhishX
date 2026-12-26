@@ -12,12 +12,46 @@ function niceTop(value) {
 
 // Checks per day, week or month, split into addresses that scored 55 or more and those below.
 export function ActivityChart({ unit, buckets }) {
-  const [active, setActive] = useState(null);
-  const top = niceTop(Math.max(...buckets.map((bucket) => bucket.calm + bucket.risky), 1));
   const label = (bucket) => (unit === "month" ? monthLabel : dayLabel).format(bucket.start);
-  const name = (bucket) => (unit === "week" ? `Week of ${label(bucket)}` : label(bucket));
-  const every = Math.ceil(buckets.length / 6);
-  const shown = active === null ? null : buckets[active];
+  return (
+    <StackedBars
+      bars={buckets.map((bucket) => ({
+        key: bucket.start.getTime(),
+        tick: label(bucket),
+        name: unit === "week" ? `Week of ${label(bucket)}` : label(bucket),
+        total: plural(bucket.calm + bucket.risky, "check"),
+        detail: `${bucket.risky} scored below 55`,
+        ...bucket,
+      }))}
+      calm="Scored 55 or more"
+      risky="Scored below 55"
+    />
+  );
+}
+
+export function BreachYears({ years }) {
+  return (
+    <StackedBars
+      bars={years.map(({ year, calm, risky }, index) => ({
+        key: year,
+        tick: String(year),
+        name: index === years.length - 1 ? `${year} so far` : String(year),
+        total: plural(calm + risky, "breach", "breaches"),
+        detail: `${risky} kept passwords poorly`,
+        calm,
+        risky,
+      }))}
+      calm="Passwords safe, not taken or not known"
+      risky="Passwords in plain text or weakly protected"
+    />
+  );
+}
+
+function StackedBars({ bars, calm, risky }) {
+  const [active, setActive] = useState(null);
+  const top = niceTop(Math.max(...bars.map((bar) => bar.calm + bar.risky), 1));
+  const every = Math.ceil(bars.length / 6);
+  const shown = active === null ? null : bars[active];
 
   return (
     <figure className="activity">
@@ -28,42 +62,42 @@ export function ActivityChart({ unit, buckets }) {
           ))}
         </div>
         <div className="activity-bars" onPointerLeave={() => setActive(null)}>
-          {buckets.map((bucket, index) => (
+          {bars.map((bar, index) => (
             <button
               type="button"
-              key={bucket.start.getTime()}
+              key={bar.key}
               className={index === active ? "activity-slot is-active" : "activity-slot"}
-              aria-label={`${name(bucket)}: ${plural(bucket.calm + bucket.risky, "check")}, ${bucket.risky} below 55`}
+              aria-label={`${bar.name}: ${bar.total}, ${bar.detail}`}
               onPointerEnter={() => setActive(index)}
               onFocus={() => setActive(index)}
               onBlur={() => setActive(null)}
             >
               <span className="activity-bar" aria-hidden="true">
-                {bucket.risky > 0 && <span className="bar-risky" style={{ height: `${(bucket.risky / top) * 100}%` }} />}
-                {bucket.calm > 0 && <span className="bar-calm" style={{ height: `${(bucket.calm / top) * 100}%` }} />}
+                {bar.risky > 0 && <span className="bar-risky" style={{ height: `${(bar.risky / top) * 100}%` }} />}
+                {bar.calm > 0 && <span className="bar-calm" style={{ height: `${(bar.calm / top) * 100}%` }} />}
               </span>
               {index % every === 0 && (
                 <span className="activity-tick" aria-hidden="true">
-                  {label(bucket)}
+                  {bar.tick}
                 </span>
               )}
             </button>
           ))}
           {shown && (
-            <div className="tooltip" style={{ left: `clamp(80px, ${((active + 0.5) / buckets.length) * 100}%, calc(100% - 80px))`, top: `${100 - ((shown.calm + shown.risky) / top) * 100}%` }}>
-              <strong>{plural(shown.calm + shown.risky, "check")}</strong>
-              <span>{shown.risky} scored below 55</span>
-              <span className="tooltip-quiet">{name(shown)}</span>
+            <div className="tooltip" style={{ left: `clamp(80px, ${((active + 0.5) / bars.length) * 100}%, calc(100% - 80px))`, top: `${100 - ((shown.calm + shown.risky) / top) * 100}%` }}>
+              <strong>{shown.total}</strong>
+              <span>{shown.detail}</span>
+              <span className="tooltip-quiet">{shown.name}</span>
             </div>
           )}
         </div>
       </div>
       <figcaption className="legend">
         <span>
-          <i className="swatch bar-calm" /> Scored 55 or more
+          <i className="swatch bar-calm" /> {calm}
         </span>
         <span>
-          <i className="swatch bar-risky" /> Scored below 55
+          <i className="swatch bar-risky" /> {risky}
         </span>
       </figcaption>
     </figure>
