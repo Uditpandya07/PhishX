@@ -94,7 +94,9 @@ export default function PrivacyPolicy() {
           <h3><FaEnvelope /> 8. Phyloc Email Analysis Data Processing</h3>
           <p>
             When using Phyloc, submitted email addresses are checked for syntax, disposable domain status, DNS/MX records, 
-            and public breach exposure via third-party OSINT providers. Guest lookups are not stored in an account history. 
+            and public breach exposure via third-party OSINT providers. The domain part is also checked against public 
+            threat lists and its registry's records, and a one-way fingerprint (MD5) of the address is compared with 
+            reported spam addresses. Guest lookups are not stored in an account history. 
             For signed-in users, the queried email address, trust score, verdict, and analysis result are saved to your 
             account history. You are responsible for ensuring you have lawful authority to query the email addresses you submit.
           </p>
