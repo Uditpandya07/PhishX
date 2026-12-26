@@ -24,7 +24,7 @@ PhishX is a full-stack URL and email phishing detection platform built with Fast
 ## Core Capabilities
 
 - **URL Phishing Detection (`/`):** Extracts 22 stateless features per URL (including `brand_in_subdomain_or_path` and `is_free_hosting` for abuse on `ucoz.com`, `000webhostapp.com`, `blogspot.com`, etc.), checks the local Top 10k domain whitelist, and streams scan progress over WebSockets (`WS /api/v1/ws/scans/{task_id}`). Guests get 1 free URL scan before sign-in is required.
-- **Phyloc Email Intelligence (`/phyloc`):** Standalone email verification product that asks ten sources in parallel and computes a weighted `0–100` Trust Score: MX/SPF/DMARC records, Cloudflare and Quad9 threat lists, domain age (RDAP), StopForumSpam, lookalikes of well-known names, disposable-mail lists, address patterns, LeakCheck, XposedOrNot, and optionally EmailRep. Findings that settle the matter, such as a threat listing, cap the score, and every report shows how it was reached. Words and sentences are refused. Guests get 1 free email lookup without logging in; authenticated users unlock scan history, Threat Feed, Export, and Bulk Jobs (`/api/v1/phyloc/bulk-jobs`).
+- **Phyloc Email Intelligence (`/phyloc`):** Standalone email verification product that asks ten sources in parallel and computes a weighted `0–100` Trust Score: MX/SPF/DMARC records, Cloudflare and Quad9 threat lists, domain age (RDAP), StopForumSpam, lookalikes of well-known names, disposable-mail lists, address patterns, LeakCheck, XposedOrNot, and optionally EmailRep. Findings that settle the matter, such as a threat listing, cap the score, and every report shows how it was reached. Words and sentences are refused. Guests get 1 free email lookup without logging in; signed-in users get their history, an overview, exports, a breach record for each address, and bulk checks of up to 250 addresses (`/api/v1/phyloc/bulk-jobs`).
 - **Gemini Live AI Analyst (`/api/v1/chat/message`):** Post-scan conversational threat analyst built with `langchain-google-genai`, guarded by regex jailbreak detection, input/history length bounds, and system-prompt leakage checks.
 - **CyberPulse (`/api/v1/news/`):** Proxied and 10-minute-cached cybersecurity news feed sourced from the Hacker News Firebase API.
 - **SecOps Webhooks & Extension:** Outbound phishing alerts to Slack, Microsoft Teams, and Discord webhooks, plus a 15-day OTP-verified trial flow (`/api/v1/trial`) for the Chromium extension.
@@ -46,7 +46,7 @@ PhishX is a full-stack URL and email phishing detection platform built with Fast
 ```
 Next.js 15 Frontend (phishx-frontend)
   ├── /        → ScanPanel (URL input, WebSocket progress, Gemini Live AI chat)
-  └── /phyloc  → Phyloc Email Intelligence (1 free guest lookup, Dashboard, Bulk, Export)
+  └── /phyloc  → Phyloc Email Intelligence (src/phyloc: 1 free guest check, Overview, Bulk check, History, Export)
         │
         ▼  HTTPS / WebSockets / HttpOnly JWT Cookies
 FastAPI Backend (backend/app)

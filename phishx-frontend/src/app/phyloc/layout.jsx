@@ -1,3 +1,13 @@
+import "@fontsource-variable/sora/wght.css";
+import "@fontsource-variable/inter/wght.css";
+import "@fontsource-variable/jetbrains-mono/wght.css";
+import "../../phyloc/styles/tokens.css";
+import "../../phyloc/styles/base.css";
+import "../../phyloc/styles/shell.css";
+import "../../phyloc/styles/components.css";
+import "../../phyloc/styles/pages.css";
+import Analytics from "../../components/Analytics";
+
 const siteUrl = (process.env.NEXT_PUBLIC_SITE_URL || "https://phishx.com").replace(/\/$/, "");
 
 export const metadata = {
@@ -17,6 +27,7 @@ export const metadata = {
     "email trust score",
   ],
   authors: [{ name: "PhishX Security Team" }],
+  icons: { icon: "/phyloc.svg" },
   alternates: {
     canonical: `${siteUrl}/phyloc`,
   },
@@ -56,6 +67,16 @@ export const metadata = {
   },
 };
 
+export const viewport = {
+  width: "device-width",
+  initialScale: 1,
+  themeColor: "#161238",
+};
+
+// Sets a saved theme before anything is drawn, so the page does not flash.
+const setTheme = `try { document.documentElement.setAttribute("data-theme", localStorage.getItem("phyloc_theme") || "dark") } catch {}`;
+
+// A root layout of its own: PhishX's global styles, cursor and checkout script stay out of Phyloc.
 export default function PhylocLayout({ children }) {
   const jsonLd = {
     "@context": "https://schema.org",
@@ -79,12 +100,15 @@ export default function PhylocLayout({ children }) {
   };
 
   return (
-    <>
-      <script
-        type="application/ld+json"
-        dangerouslySetInnerHTML={{ __html: JSON.stringify(jsonLd) }}
-      />
-      {children}
-    </>
+    <html lang="en" data-theme="dark" suppressHydrationWarning>
+      <head>
+        <script dangerouslySetInnerHTML={{ __html: setTheme }} />
+        <script type="application/ld+json" dangerouslySetInnerHTML={{ __html: JSON.stringify(jsonLd) }} />
+      </head>
+      <body>
+        <Analytics />
+        {children}
+      </body>
+    </html>
   );
 }
