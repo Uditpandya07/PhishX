@@ -16,7 +16,7 @@ import PricingCards from "../components/PricingCards.jsx";
 import TechStack from "../components/TechStack.jsx";
 import ContactModal from "../components/ContactModal.jsx";
 import CookieBanner from "../components/CookieBanner.jsx";
-import PhylocLogo from "../components/phyloc/PhylocLogo.jsx";
+import PhylocLogo from "../components/PhylocLogo.jsx";
 import { showErrorPopup } from "../utils/errorHandler";
 // import ThreatTicker from "../components/ThreatTicker.jsx";
 // New Pages
