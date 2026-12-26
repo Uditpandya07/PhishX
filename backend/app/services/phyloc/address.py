@@ -44,7 +44,9 @@ def check_syntax(email: str) -> dict:
 
 def read_address(text) -> str:
     """Takes what was typed or pasted. Mail apps copy addresses as "Maria Lopez <maria@company.com>"."""
-    written = str(text or "").strip()
-    in_brackets = re.fullmatch(r"[^<>]*<([^<>]+)>", written)
-    address = (in_brackets.group(1) if in_brackets else written).strip()
-    return re.sub(r"^mailto:", "", address, flags=re.IGNORECASE).lower()
+    address = str(text or "").strip()
+    if address.endswith(">") and address.count("<") == address.count(">") == 1:
+        address = address[address.index("<") + 1 : -1].strip() or address
+    if address.lower().startswith("mailto:"):
+        address = address[len("mailto:"):]
+    return address.lower()
