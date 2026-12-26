@@ -97,9 +97,14 @@ def _save_lookup(db: Session, user: Optional[User], analysis: dict) -> dict:
     return _format_lookup(record)
 
 
+def _utc(time: datetime) -> str:
+    """SQLite, used for local development, hands times back without their zone."""
+    return (time if time.tzinfo else time.replace(tzinfo=timezone.utc)).isoformat()
+
+
 def _format_lookup(record: PhylocLookup) -> dict:
     # Copied, so the JSON stored in the session is not changed.
-    return {**with_breakdown(record.analysis_data or {}), "id": str(record.id), "createdAt": record.timestamp.isoformat()}
+    return {**with_breakdown(record.analysis_data or {}), "id": str(record.id), "createdAt": _utc(record.timestamp)}
 
 
 def _find_own(db: Session, model, user: User, record_id: str):
@@ -172,7 +177,7 @@ def _format_job(job: PhylocBulkJob) -> dict:
         "total": len(job.emails),
         "emails": job.emails,
         "results": [summarize(result) for result in job.results or []],
-        "createdAt": job.timestamp.isoformat(),
+        "createdAt": _utc(job.timestamp),
     }
 
 
