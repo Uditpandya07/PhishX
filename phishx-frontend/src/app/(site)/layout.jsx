@@ -1,6 +1,7 @@
-import "../index.css";
+import "../../index.css";
 import Script from "next/script";
-import CustomCursor from "../components/CustomCursor";
+import Analytics from "../../components/Analytics";
+import CustomCursor from "../../components/CustomCursor";
 
 export const metadata = {
   title: "PhishX | URL & Email Threat Analysis",
@@ -55,8 +56,6 @@ export const viewport = {
 };
 
 export default function RootLayout({ children }) {
-  const gaId = process.env.NEXT_PUBLIC_GA_ID || "G-2Q3HWFFPCT";
-
   return (
     <html lang="en" className="dark" suppressHydrationWarning>
       <head>
@@ -81,20 +80,7 @@ export default function RootLayout({ children }) {
         />
       </head>
       <body className="bg-slate-950 text-white min-h-screen">
-        <Script
-          src={`https://www.googletagmanager.com/gtag/js?id=${gaId}`}
-          strategy="afterInteractive"
-        />
-        <Script id="google-analytics" strategy="afterInteractive">
-          {`
-            window.dataLayer = window.dataLayer || [];
-            function gtag(){dataLayer.push(arguments);}
-            gtag('js', new Date());
-            gtag('config', '${gaId}', {
-              send_page_view: true
-            });
-          `}
-        </Script>
+        <Analytics />
         <CustomCursor />
         <Script src="https://checkout.razorpay.com/v1/checkout.js" strategy="lazyOnload" />
         {children}
