@@ -4,6 +4,10 @@ const nextConfig = {
   eslint: {
     ignoreDuringBuilds: true,
   },
+  // Phyloc has its own router, so each of its addresses opens the same page.
+  async rewrites() {
+    return [{ source: '/phyloc/:path+', destination: '/phyloc' }];
+  },
   async headers() {
     return [
       {
