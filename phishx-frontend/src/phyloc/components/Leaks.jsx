@@ -1,7 +1,7 @@
 import { useEffect, useMemo, useState } from "react";
 import { Check, TriangleAlert } from "lucide-react";
-import { request } from "../lib/api";
 import { findBreach, leaksOf } from "../lib/breaches";
+import { loadCatalogue } from "../lib/catalogue";
 import { formatCompact, formatMonth, plural } from "../lib/format";
 import BreachRecord from "./BreachRecord";
 import { Field } from "./ui";
@@ -42,8 +42,8 @@ function OneBreach({ leaks, complete }) {
   const [catalogue, setCatalogue] = useState([]);
   useEffect(() => {
     let current = true;
-    request("/phyloc/breaches")
-      .then((answer) => current && setCatalogue(answer.breaches))
+    loadCatalogue()
+      .then((breaches) => current && setCatalogue(breaches))
       .catch(() => {});
     return () => {
       current = false;

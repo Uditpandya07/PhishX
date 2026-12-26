@@ -1,3 +1,4 @@
+import { formatDay } from "./format";
 import { verdictByName } from "./verdict";
 
 /*
@@ -12,36 +13,51 @@ const HEART = [50, 50];
 
 const domainOf = (record) => (record.email.split("@")[1] || "no domain").toLowerCase();
 
-/**
- * Sets one crystal per address on a lattice. Addresses at the same domain sit
- * together, the largest domains in the middle. A higher score floats higher.
- */
-export function buildLattice(records, width, largest) {
+/** One crystal per address. Addresses at the same domain sit together, the largest domains in the middle. */
+export function crystalsOfChecks(records) {
   const sizes = new Map();
   records.forEach((record) => sizes.set(domainOf(record), (sizes.get(domainOf(record)) || 0) + 1));
-  const ordered = [...records].sort((a, b) => {
-    const [left, right] = [domainOf(a), domainOf(b)];
-    return sizes.get(right) - sizes.get(left) || left.localeCompare(right) || a.email.localeCompare(b.email);
-  });
-  const cells = spiral(ordered.length);
+  return [...records]
+    .sort((a, b) => {
+      const [left, right] = [domainOf(a), domainOf(b)];
+      return sizes.get(right) - sizes.get(left) || left.localeCompare(right) || a.email.localeCompare(b.email);
+    })
+    .map((record) => {
+      const verdict = verdictByName(record.verdict);
+      return {
+        id: record.id,
+        kin: domainOf(record),
+        name: record.email,
+        height: record.trustScore || 0,
+        tone: verdict.key,
+        href: record.href,
+        line: `${record.trustScore} out of 100, ${verdict.label.toLowerCase()}`,
+        quiet: `${record.source === "bulk" ? "Bulk check" : "Checked"} on ${formatDay(record.createdAt)}`,
+      };
+    });
+}
 
+/**
+ * Sets crystals on a lattice from the middle outward, in the order given. A
+ * crystal's height, 0 to 100, lifts it by up to `rise` cells. Cells up to `bed`
+ * that have no crystal yet are filled with glass.
+ */
+export function buildLattice(crystals, width, { largest, rise, bed }) {
+  const cells = spiral(Math.max(crystals.length, bed));
   const across = cells.map(([column, row]) => (column - row) / 2);
   const left = Math.min(...across, 0) - 0.5;
   const right = Math.max(...across, 0) + 0.5;
   const cell = Math.min(largest, width / (right - left));
-  const rise = cell * 0.95;
 
-  const gems = ordered.map((record, index) => {
-    const [column, row] = cells[index];
+  const gems = cells.map(([column, row], index) => {
+    const crystal = crystals[index] || null;
     return {
       index,
-      record,
-      domain: domainOf(record),
-      verdict: verdictByName(record.verdict).key,
+      crystal,
       ring: Math.max(Math.abs(column), Math.abs(row)),
       depth: column + row,
       x: across[index] * cell,
-      y: ((column + row) / 2) * cell * (LID_DEPTH / LID_WIDTH) - ((record.trustScore || 0) / 100) * rise,
+      y: ((column + row) / 2) * cell * (LID_DEPTH / LID_WIDTH) - ((crystal?.height || 0) / 100) * rise * cell,
     };
   });
 
@@ -49,7 +65,7 @@ export function buildLattice(records, width, largest) {
   const top = Math.min(...gems.map((gem) => gem.y), 0) - (LID_DEPTH / 2) * scale;
   const bottom = Math.max(...gems.map((gem) => gem.y), 0) + DROP * scale;
   return {
-    gems,
+    gems: gems.slice(0, crystals.length),
     // Furthest first, so nearer crystals are painted over the ones behind them.
     painted: [...gems].sort((a, b) => a.depth - b.depth || a.x - b.x),
     scale,

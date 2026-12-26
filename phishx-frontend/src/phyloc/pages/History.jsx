@@ -5,6 +5,7 @@ import { allRecords, filterRecords } from "../lib/records";
 import { verdictByName, VERDICTS } from "../lib/verdict";
 import { plural } from "../lib/format";
 import RecordTable from "../components/RecordTable";
+import FirstChecks from "../components/FirstChecks";
 import { Button, Choice, Empty, Field } from "../components/ui";
 import { Page } from "../components/Shell";
 
@@ -43,9 +44,12 @@ export default function History() {
   return (
     <Page title="History" intro={`${plural(records.length, "check")}, alone and in bulk`}>
       {records.length === 0 ? (
-        <Empty title="Nothing checked yet">
-          Check an address above, or <Link to="/bulk">check a whole list at once</Link>.
-        </Empty>
+        <>
+          <Empty title="Nothing checked yet">
+            Check an address above, or <Link to="/bulk">check a whole list at once</Link>.
+          </Empty>
+          <FirstChecks />
+        </>
       ) : (
         <>
           <div className="filters">

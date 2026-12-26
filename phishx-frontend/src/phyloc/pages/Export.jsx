@@ -4,6 +4,7 @@ import { useSession } from "../lib/session";
 import { allRecords, csvCell, inRange, RANGES } from "../lib/records";
 import { localDateStamp, plural, saveFile } from "../lib/format";
 import { isSevere, signalLabel } from "../lib/verdict";
+import FirstChecks from "../components/FirstChecks";
 import { Button, Choice, Empty } from "../components/ui";
 import { Page } from "../components/Shell";
 
@@ -65,7 +66,10 @@ export default function Export() {
   return (
     <Page title="Export" intro="Take your checks into a spreadsheet, a script or an archive">
       {records.length === 0 ? (
-        <Empty title="Nothing to export yet">Check an address first. It will show up here.</Empty>
+        <>
+          <Empty title="Nothing to export yet">Check an address first. It will show up here.</Empty>
+          <FirstChecks />
+        </>
       ) : (
         <div className="export-grid">
           <div className="export-options">
