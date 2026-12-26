@@ -1,6 +1,6 @@
 # PhishX
 
-PhishX is a full-stack URL and email phishing detection platform built with FastAPI, Next.js 15, and scikit-learn. It evaluates suspicious URLs using 22 stateless lexical and phishing-kit features scored by a pruned 50-tree Random Forest (`6.34 MB`), cross-references domains against a local Top 10k whitelist, VirusTotal v3, and RDAP, explains risk indicators via a prompt-hardened Google Gemini analyst, and pairs with **Phyloc** (`/phyloc`)—a standalone email threat-intelligence engine combining `dnspython` MX/A lookups with Kickbox, EmailRep, LeakCheck, and XposedOrNot.
+PhishX is a full-stack URL and email phishing detection platform built with FastAPI, Next.js 15, and scikit-learn. It evaluates suspicious URLs using 22 stateless lexical and phishing-kit features scored by a pruned 50-tree Random Forest (`6.34 MB`), cross-references domains against a local Top 10k whitelist, VirusTotal v3, and RDAP, explains risk indicators via a prompt-hardened Google Gemini analyst, and pairs with **Phyloc** (`/phyloc`)—a standalone email threat-intelligence engine that checks an address against mail servers, threat lists, domain registries, spam reports, disposable-mail lists, and breach data.
 
 **Quick Links:** [Live App](https://phishx-app.vercel.app/) · [Phyloc Email Intelligence](https://phishx-app.vercel.app/phyloc) · [API Docs](https://phishx-vqib.onrender.com/docs) · [Launch Video (`1080p60 MP4`)](./docs/video/phishx-launch.mp4)
 
@@ -24,7 +24,7 @@ PhishX is a full-stack URL and email phishing detection platform built with Fast
 ## Core Capabilities
 
 - **URL Phishing Detection (`/`):** Extracts 22 stateless features per URL (including `brand_in_subdomain_or_path` and `is_free_hosting` for abuse on `ucoz.com`, `000webhostapp.com`, `blogspot.com`, etc.), checks the local Top 10k domain whitelist, and streams scan progress over WebSockets (`WS /api/v1/ws/scans/{task_id}`). Guests get 1 free URL scan before sign-in is required.
-- **Phyloc Email Intelligence (`/phyloc`):** Standalone email verification product that runs `dnspython` MX/A lookups in parallel with Kickbox (disposable domains), EmailRep, LeakCheck, and XposedOrNot (breaches & pastes) to compute a weighted `0–100` Trust Score. Guests get 1 free email lookup without logging in; authenticated users unlock scan history, Threat Feed, Export, and Bulk Jobs (`/api/v1/phyloc/bulk-jobs`).
+- **Phyloc Email Intelligence (`/phyloc`):** Standalone email verification product that asks ten sources in parallel and computes a weighted `0–100` Trust Score: MX/SPF/DMARC records, Cloudflare and Quad9 threat lists, domain age (RDAP), StopForumSpam, lookalikes of well-known names, disposable-mail lists, address patterns, LeakCheck, XposedOrNot, and optionally EmailRep. Findings that settle the matter, such as a threat listing, cap the score, and every report shows how it was reached. Words and sentences are refused. Guests get 1 free email lookup without logging in; authenticated users unlock scan history, Threat Feed, Export, and Bulk Jobs (`/api/v1/phyloc/bulk-jobs`).
 - **Gemini Live AI Analyst (`/api/v1/chat/message`):** Post-scan conversational threat analyst built with `langchain-google-genai`, guarded by regex jailbreak detection, input/history length bounds, and system-prompt leakage checks.
 - **CyberPulse (`/api/v1/news/`):** Proxied and 10-minute-cached cybersecurity news feed sourced from the Hacker News Firebase API.
 - **SecOps Webhooks & Extension:** Outbound phishing alerts to Slack, Microsoft Teams, and Discord webhooks, plus a 15-day OTP-verified trial flow (`/api/v1/trial`) for the Chromium extension.
@@ -51,7 +51,7 @@ Next.js 15 Frontend (phishx-frontend)
         ▼  HTTPS / WebSockets / HttpOnly JWT Cookies
 FastAPI Backend (backend/app)
   ├── ML Engine       → Top 10k Whitelist → 22-Feature Extractor → 50-Tree Random Forest
-  ├── Phyloc Service  → dnspython (MX/A) + Kickbox + EmailRep + LeakCheck + XposedOrNot
+  ├── Phyloc Service  → DNS + threat lists + RDAP + StopForumSpam + breach data → explained score
   ├── Live AI         → LangChain + Google Gemini (prompt-injection & output guards)
   ├── Threat Intel    → VirusTotal v3 + RDAP.org + Hacker News API (10m cache)
   └── Persistence     → PostgreSQL (SQLAlchemy) + Redis rate limiting (in-memory fallback)
@@ -87,8 +87,12 @@ Top 5 features by test-set permutation importance: `num_digits`, `dir_depth`, `n
 | **Google Gemini** (`langchain-google-genai`) | Post-scan threat explanations & interactive chat | [live_ai.py](./backend/app/services/live_ai.py) |
 | **VirusTotal API v3** | URL reputation cross-referencing | [phishx_tools.py](./backend/app/services/tools/phishx_tools.py) |
 | **RDAP.org** | Domain registration age lookup | [worker.py](./backend/app/worker.py) |
-| **Kickbox Open API** | Disposable email domain detection | [phyloc_service.py](./backend/app/services/phyloc_service.py) |
-| **EmailRep / LeakCheck / XposedOrNot** | Email reputation, data breaches, and paste exposure | [phyloc_service.py](./backend/app/services/phyloc_service.py) |
+| **Cloudflare 1.1.1.2 / Quad9** (Spamhaus with a free key) | Whether an email domain is on a phishing or malware list | [threatfeeds.py](./backend/app/services/phyloc/sources/threatfeeds.py) |
+| **Domain registries (RDAP)** | Age of an email domain | [registration.py](./backend/app/services/phyloc/sources/registration.py) |
+| **StopForumSpam** | Spam reports, looked up by MD5 so the address is never sent | [stopforumspam.py](./backend/app/services/phyloc/sources/stopforumspam.py) |
+| **DeBounce / Kickbox** | Disposable email domains missing from the built-in lists | [disposable.py](./backend/app/services/phyloc/sources/disposable.py) |
+| **LeakCheck / XposedOrNot** | Which breaches an address appears in | [leakcheck.py](./backend/app/services/phyloc/sources/leakcheck.py), [xposedornot.py](./backend/app/services/phyloc/sources/xposedornot.py) |
+| **EmailRep** (needs a key) | Email reputation | [emailrep.py](./backend/app/services/phyloc/sources/emailrep.py) |
 | **Hacker News Firebase API** | CyberPulse cybersecurity news feed | [news.py](./backend/app/api/v1/endpoints/news.py) |
 | **Google OAuth 2.0 / SendGrid / Razorpay** | OAuth login, transactional email, and subscriptions | [auth.py](./backend/app/api/v1/endpoints/auth.py), [email.py](./backend/app/services/email.py), [payments.py](./backend/app/api/v1/endpoints/payments.py) |
 
@@ -132,7 +136,7 @@ All routes are mounted under `/api/v1` in [api.py](./backend/app/api/v1/api.py) 
 - **Users:** `/api/v1/users` (`/me`, `/api-keys`, `/alerts`)
 - **URL Scans & WebSockets:** `/api/v1/scans` (`/predict`, `/advanced`, `/history`, `/{scan_id}`) and `WS /api/v1/ws/scans/{task_id}`
 - **Live AI Chat:** `/api/v1/chat/message`
-- **Phyloc Email Intelligence:** `/api/v1/phyloc` (`/lookups`, `/bulk-jobs`, `/dashboard`, `/health`)
+- **Phyloc Email Intelligence:** `/api/v1/phyloc` (`/lookups`, `/bulk-jobs`, `/dashboard`, `/breaches`, `/providers`, `/health`)
 - **Payments, Trial, News, Feedback, Contact, Admin:** `/api/v1/payments`, `/api/v1/trial`, `/api/v1/news`, `/api/v1/feedback`, `/api/v1/contact`, `/api/v1/admin`
 
 ---
