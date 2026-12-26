@@ -1,0 +1,176 @@
+/*
+ * Phyloc's palette, taken from the logo and the original dark theme:
+ * violet-black surfaces, the crystal's sky blue and indigo, white for its core.
+ *
+ * .on-ground  dark violet surface (navigation and page heads, in both themes)
+ * .off-ground the sheet inside it
+ */
+:root {
+  color-scheme: light;
+
+  --ground: #161238;
+  --ground-raised: #251e55;
+  --ground-line: rgb(255 255 255 / 0.16);
+
+  --sheet: #ffffff;
+  --tint: #f3f2fc;
+  --line: #dedbf0;
+  --line-strong: #918bb8;
+  --ink: #161238;
+  --ink-2: #4b4674;
+  --ink-3: #655f91;
+  --action: #4338ca;
+  --action-hover: #3730a3;
+  --on-action: #ffffff;
+  --focus: #4338ca;
+
+  /* Verdict marks, best to worst. Always shown with an icon or a name. */
+  --v-safe: #0ea5e9;
+  --v-low: #5b3fd6;
+  --v-caution: #d99700;
+  --v-high: #cf3f12;
+  --v-critical: #7f1136;
+  /* The same meanings, dark enough for text and icons. */
+  --t-safe: #0369a1;
+  --t-low: #5b3fd6;
+  --t-caution: #855800;
+  --t-high: #b5360f;
+  --t-critical: #7f1136;
+
+  /* PhishX, the parent brand. Only for its name and mark. */
+  --phishx-lime: #90fb3b;
+
+  --display: "Sora Variable", "Inter Variable", system-ui, sans-serif;
+  --text: "Inter Variable", system-ui, "Segoe UI", Roboto, sans-serif;
+  --code: "JetBrains Mono Variable", Consolas, monospace;
+
+  --radius: 8px;
+  --radius-large: 12px;
+  --rail: 240px;
+  --gutter: clamp(20px, 4vw, 56px);
+  --ease: cubic-bezier(0.23, 1, 0.32, 1);
+}
+
+/* Dark is the default theme. index.html sets data-theme before the first paint. */
+:root[data-theme="dark"] {
+  color-scheme: dark;
+  --sheet: #0a0718;
+  --tint: #161130;
+  --line: #2a2450;
+  --line-strong: #6f67a6;
+  --ink: #f4f2fa;
+  --ink-2: #b9b3d9;
+  --ink-3: #938cc0;
+  --action: #38bdf8;
+  --action-hover: #7dd3fc;
+  --on-action: #0a0718;
+  --focus: #7dd3fc;
+  --v-safe: #38bdf8;
+  --v-low: #8b7cf6;
+  --v-caution: #fde047;
+  --v-high: #fb7d5b;
+  --v-critical: #e11d48;
+  --t-safe: #7dd3fc;
+  --t-low: #b0a5fb;
+  --t-caution: #fde047;
+  --t-high: #ff9b80;
+  --t-critical: #ff7d99;
+}
+@media (prefers-color-scheme: dark) {
+  :root[data-theme="system"] {
+    color-scheme: dark;
+    --sheet: #0a0718;
+    --tint: #161130;
+    --line: #2a2450;
+    --line-strong: #6f67a6;
+    --ink: #f4f2fa;
+    --ink-2: #b9b3d9;
+    --ink-3: #938cc0;
+    --action: #38bdf8;
+    --action-hover: #7dd3fc;
+    --on-action: #0a0718;
+    --focus: #7dd3fc;
+    --v-safe: #38bdf8;
+    --v-low: #8b7cf6;
+    --v-caution: #fde047;
+    --v-high: #fb7d5b;
+    --v-critical: #e11d48;
+    --t-safe: #7dd3fc;
+    --t-low: #b0a5fb;
+    --t-caution: #fde047;
+    --t-high: #ff9b80;
+    --t-critical: #ff7d99;
+  }
+}
+
+/* Keeps the sheet's own values reachable from inside .on-ground. */
+:root {
+  --sheet-tint: var(--tint);
+  --sheet-line: var(--line);
+  --sheet-line-strong: var(--line-strong);
+  --sheet-ink: var(--ink);
+  --sheet-ink-2: var(--ink-2);
+  --sheet-ink-3: var(--ink-3);
+  --sheet-action: var(--action);
+  --sheet-action-hover: var(--action-hover);
+  --sheet-on-action: var(--on-action);
+  --sheet-focus: var(--focus);
+  --sheet-v-safe: var(--v-safe);
+  --sheet-v-low: var(--v-low);
+  --sheet-v-caution: var(--v-caution);
+  --sheet-v-high: var(--v-high);
+  --sheet-v-critical: var(--v-critical);
+  --sheet-t-safe: var(--t-safe);
+  --sheet-t-low: var(--t-low);
+  --sheet-t-caution: var(--t-caution);
+  --sheet-t-high: var(--t-high);
+  --sheet-t-critical: var(--t-critical);
+}
+
+.on-ground {
+  --tint: var(--ground-raised);
+  --line: var(--ground-line);
+  --line-strong: rgb(255 255 255 / 0.42);
+  --ink: #f4f2fa;
+  --ink-2: #c3bde3;
+  --ink-3: #a49dcf;
+  --action: #38bdf8;
+  --action-hover: #7dd3fc;
+  --on-action: #0a0718;
+  --focus: #7dd3fc;
+  --v-safe: #38bdf8;
+  --v-low: #8b7cf6;
+  --v-caution: #fde047;
+  --v-high: #fb7d5b;
+  --v-critical: #e11d48;
+  --t-safe: #7dd3fc;
+  --t-low: #b9affc;
+  --t-caution: #fde047;
+  --t-high: #ff9b80;
+  --t-critical: #ff8ba4;
+  color: var(--ink);
+}
+
+.off-ground {
+  --tint: var(--sheet-tint);
+  --line: var(--sheet-line);
+  --line-strong: var(--sheet-line-strong);
+  --ink: var(--sheet-ink);
+  --ink-2: var(--sheet-ink-2);
+  --ink-3: var(--sheet-ink-3);
+  --action: var(--sheet-action);
+  --action-hover: var(--sheet-action-hover);
+  --on-action: var(--sheet-on-action);
+  --focus: var(--sheet-focus);
+  --v-safe: var(--sheet-v-safe);
+  --v-low: var(--sheet-v-low);
+  --v-caution: var(--sheet-v-caution);
+  --v-high: var(--sheet-v-high);
+  --v-critical: var(--sheet-v-critical);
+  --t-safe: var(--sheet-t-safe);
+  --t-low: var(--sheet-t-low);
+  --t-caution: var(--sheet-t-caution);
+  --t-high: var(--sheet-t-high);
+  --t-critical: var(--sheet-t-critical);
+  color: var(--ink);
+}
