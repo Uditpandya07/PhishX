@@ -24,6 +24,11 @@ async def lifespan(app: FastAPI):
     except Exception as e:
         logger.error(f"Failed to pre-load ML model at startup: {e}")
         # Don't crash the server — model will be loaded lazily on first request
+    try:
+        from app.services.phyloc.jobs import fail_interrupted_jobs
+        fail_interrupted_jobs()
+    except Exception as e:
+        logger.error(f"Failed to close interrupted Phyloc jobs: {e}")
     yield
     # Shutdown
     logger.info("Shutting down PhishX API.")
