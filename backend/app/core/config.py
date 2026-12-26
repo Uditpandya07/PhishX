@@ -80,6 +80,10 @@ class Settings(BaseSettings):
     # ─── Optional External Threat Intel APIs ─────────────────────────────────
     VIRUSTOTAL_API_KEY: Optional[str] = None
 
+    # Phyloc. Both are optional: without them these two sources are left out of the score.
+    EMAILREP_API_KEY: Optional[str] = None
+    SPAMHAUS_DQS_KEY: Optional[str] = None
+
     class Config:
         case_sensitive = True
         env_file = (_ROOT_ENV_FILE, ".env", "../.env")

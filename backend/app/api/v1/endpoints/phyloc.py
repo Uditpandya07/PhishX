@@ -1,95 +1,202 @@
-from fastapi import APIRouter, Depends, HTTPException, Request, BackgroundTasks
-from sqlalchemy.orm import Session
-from pydantic import BaseModel, field_validator
-from datetime import datetime
-import re
+import asyncio
+import json
+import logging
+import uuid
+from datetime import datetime, timezone
+from typing import List, Optional
 
-from app.api.deps import get_db, get_optional_user
-from app.db.models import User, PhylocLookup, PhylocBulkJob
-from app.services.phyloc_service import analyze_email_service, process_bulk_job
+from fastapi import APIRouter, BackgroundTasks, Depends, HTTPException, Request, Response
+from fastapi.responses import StreamingResponse
+from pydantic import BaseModel
+from sqlalchemy.orm import Session
+
+from app.api.deps import get_current_active_user, get_db, get_optional_user
 from app.api.limiter import RateLimiter
-from typing import Optional, List
+from app.db.models import PhylocBulkJob, PhylocLookup, User
+from app.services.phyloc.address import check_syntax, read_address
+from app.services.phyloc.engine import analyze_email, list_sources, summarize, with_breakdown
+from app.services.phyloc.jobs import run_bulk_job
+from app.services.phyloc.sources.xposedornot import breach_catalogue
+
+logger = logging.getLogger(__name__)
 
 # 20 email lookups per minute per IP — prevents abuse without blocking legitimate use
 phyloc_limiter = RateLimiter(requests_limit=20, window_seconds=60, resource_name="phyloc_lookups")
+public_limiter = RateLimiter(requests_limit=30, window_seconds=60, resource_name="phyloc_public")
+
+BULK_LIMIT = 250
 
 router = APIRouter()
 
-# Basic email regex for early rejection of garbage input
-_EMAIL_RE = re.compile(r'^[^@\s]+@[^@\.\s]+(?:\.[^@\.\s]+)+$')
 
 class LookupRequest(BaseModel):
     email: str
+    fresh: bool = False
 
-    @field_validator('email')
-    @classmethod
-    def validate_email(cls, v):
-        v = v.strip().lower()
-        if not v:
-            raise ValueError('Email is required')
-        if len(v) > 254:  # RFC 5321 max length
-            raise ValueError('Email address is too long')
-        if not _EMAIL_RE.match(v):
-            raise ValueError('Invalid email address format')
-        return v
 
 class BulkLookupRequest(BaseModel):
     emails: List[str]
 
+
 @router.post("/lookups", dependencies=[Depends(phyloc_limiter)])
 async def create_lookup(
-    request: LookupRequest,
+    payload: LookupRequest,
+    request: Request,
     db: Session = Depends(get_db),
-    current_user: Optional[User] = Depends(get_optional_user)
+    current_user: Optional[User] = Depends(get_optional_user),
 ):
-    analysis = await analyze_email_service(request.email)
-    
-    # Save to db if user is logged in
-    if current_user:
-        lookup_record = PhylocLookup(
-            user_id=current_user.id,
-            email=analysis["email"],
-            verdict=analysis["verdict"],
-            trust_score=analysis["trustScore"],
-            risk_level=analysis["riskLevel"],
-            analysis_data=analysis
-        )
-        db.add(lookup_record)
-        db.commit()
-        db.refresh(lookup_record)
-    
-    return {"lookup": analysis}
+    """Checks one address. Ask for application/x-ndjson to get each source's answer as it arrives."""
+    email = read_address(payload.email)
+    # Words and sentences are turned away here, so nothing is asked, scored or saved.
+    syntax = check_syntax(email)
+    if not syntax["valid"]:
+        raise HTTPException(status_code=400, detail=syntax["error"])
 
-@router.post("/bulk-jobs")
+    if "application/x-ndjson" in request.headers.get("accept", ""):
+        events = _stream_lookup(db, current_user, email, payload.fresh)
+        return StreamingResponse(events, media_type="application/x-ndjson", headers={"Cache-Control": "no-store", "X-Accel-Buffering": "no"})
+    return {"lookup": _save_lookup(db, current_user, await analyze_email(email, payload.fresh))}
+
+
+async def _stream_lookup(db: Session, user: Optional[User], email: str, fresh: bool):
+    """One JSON line per source as it answers, then the finished lookup."""
+    events = asyncio.Queue()
+
+    async def check():
+        try:
+            analysis = await analyze_email(email, fresh, lambda component: events.put_nowait({"type": "source", "component": component}))
+            events.put_nowait({"type": "result", "lookup": _save_lookup(db, user, analysis)})
+        except Exception:
+            logger.exception("Phyloc check failed")
+            events.put_nowait({"type": "error", "error": "The check failed. Try it again."})
+        events.put_nowait(None)
+
+    task = asyncio.create_task(check())
+    try:
+        while (event := await events.get()) is not None:
+            yield json.dumps(event) + "\n"
+    finally:
+        task.cancel()
+
+
+def _save_lookup(db: Session, user: Optional[User], analysis: dict) -> dict:
+    """Signed-in checks go into the account's history. Guest checks are not kept."""
+    if not user:
+        return {**analysis, "createdAt": datetime.now(timezone.utc).isoformat()}
+    record = PhylocLookup(
+        user_id=user.id,
+        email=analysis["email"],
+        verdict=analysis["verdict"],
+        trust_score=analysis["trustScore"],
+        risk_level=analysis["riskLevel"],
+        analysis_data=analysis,
+    )
+    db.add(record)
+    db.commit()
+    db.refresh(record)
+    return _format_lookup(record)
+
+
+def _utc(time: datetime) -> str:
+    """SQLite, used for local development, hands times back without their zone."""
+    return (time if time.tzinfo else time.replace(tzinfo=timezone.utc)).isoformat()
+
+
+def _format_lookup(record: PhylocLookup) -> dict:
+    # Copied, so the JSON stored in the session is not changed.
+    return {**with_breakdown(record.analysis_data or {}), "id": str(record.id), "createdAt": _utc(record.timestamp)}
+
+
+def _find_own(db: Session, model, user: User, record_id: str):
+    try:
+        wanted = uuid.UUID(record_id)
+    except ValueError:
+        wanted = None
+    record = wanted and db.query(model).filter(model.id == wanted, model.user_id == user.id).first()
+    if not record:
+        raise HTTPException(status_code=404, detail="Not found.")
+    return record
+
+
+@router.get("/lookups")
+def get_lookups(db: Session = Depends(get_db), current_user: User = Depends(get_current_active_user)):
+    """Every saved check with each source's full answer, for the JSON export."""
+    records = db.query(PhylocLookup).filter(PhylocLookup.user_id == current_user.id).order_by(PhylocLookup.timestamp.desc())
+    return {"lookups": [_format_lookup(record) for record in records]}
+
+
+@router.get("/lookups/{lookup_id}")
+def get_lookup(lookup_id: str, db: Session = Depends(get_db), current_user: User = Depends(get_current_active_user)):
+    return {"lookup": _format_lookup(_find_own(db, PhylocLookup, current_user, lookup_id))}
+
+
+@router.post("/bulk-jobs", dependencies=[Depends(phyloc_limiter)])
 async def create_bulk_job(
-    request: BulkLookupRequest,
+    payload: BulkLookupRequest,
     background_tasks: BackgroundTasks,
     db: Session = Depends(get_db),
-    current_user: Optional[User] = Depends(get_optional_user)
+    current_user: Optional[User] = Depends(get_optional_user),
 ):
     if not current_user:
         raise HTTPException(status_code=401, detail="Authentication required for bulk scanning")
-        
-    filtered_emails = [e.strip().lower() for e in request.emails if e and _EMAIL_RE.match(e.strip().lower())][:250]
-    if not filtered_emails:
-        raise HTTPException(status_code=400, detail="Provide at least one valid email address.")
-        
+
+    entries = [address for address in map(read_address, payload.emails) if address]
+    emails = [address for address in entries if check_syntax(address)["valid"]][:BULK_LIMIT]
+    if not emails:
+        raise HTTPException(status_code=400, detail="None of these entries is an email address." if entries else "Provide at least one email address.")
+
     job = PhylocBulkJob(
         user_id=current_user.id,
         name=f"Bulk Scan {datetime.now().strftime('%Y-%m-%d')}",
         status="processing",
         progress=0,
-        summary=f"Initializing scan for {len(filtered_emails)} addresses...",
-        emails=filtered_emails,
-        results=[]
+        summary=f"Starting to check {len(emails)} addresses...",
+        emails=emails,
+        results=[],
     )
     db.add(job)
     db.commit()
     db.refresh(job)
-    
-    background_tasks.add_task(process_bulk_job, str(job.id), filtered_emails)
-    
-    return {"job": {"id": str(job.id), "status": job.status, "summary": job.summary}}
+
+    background_tasks.add_task(run_bulk_job, job.id, emails)
+    return {"job": _format_job(job), "skipped": [address for address in entries if not check_syntax(address)["valid"]]}
+
+
+@router.get("/bulk-jobs/{job_id}")
+def get_bulk_job(job_id: str, db: Session = Depends(get_db), current_user: User = Depends(get_current_active_user)):
+    return {"job": _format_job(_find_own(db, PhylocBulkJob, current_user, job_id))}
+
+
+def _format_job(job: PhylocBulkJob) -> dict:
+    return {
+        "id": str(job.id),
+        "name": job.name,
+        "status": job.status,
+        "progress": job.progress,
+        "summary": job.summary,
+        "total": len(job.emails),
+        "emails": job.emails,
+        "results": [summarize(result) for result in job.results or []],
+        "createdAt": _utc(job.timestamp),
+    }
+
+
+@router.get("/breaches", dependencies=[Depends(public_limiter)])
+async def get_breaches(response: Response):
+    """Every breach on record, so a report can say whether an address was in a given one."""
+    try:
+        catalogue = await breach_catalogue()
+    except Exception:
+        logger.warning("The breach catalogue did not load", exc_info=True)
+        raise HTTPException(status_code=502, detail="The breach list is not available right now.")
+    response.headers["Cache-Control"] = "public, max-age=3600"
+    return {"breaches": list(catalogue.values())}
+
+
+@router.get("/providers")
+def get_providers():
+    return {"providers": list_sources()}
+
 
 @router.get("/dashboard")
 def get_dashboard(
@@ -103,30 +210,8 @@ def get_dashboard(
         lookups = db.query(PhylocLookup).filter(PhylocLookup.user_id == current_user.id).order_by(PhylocLookup.timestamp.desc()).all()
         bulk_jobs = db.query(PhylocBulkJob).filter(PhylocBulkJob.user_id == current_user.id).order_by(PhylocBulkJob.timestamp.desc()).all()
 
-    
-    formatted_lookups = []
-    for l in lookups:
-        # BUGFIX: copy dict so we don't mutate the stored JSON in the DB session
-        data = dict(l.analysis_data) if l.analysis_data else {}
-        data["id"] = str(l.id)
-        data["createdAt"] = l.timestamp.isoformat()
-        formatted_lookups.append(data)
-        
-    formatted_bulk = []
-    for b in bulk_jobs:
-        formatted_bulk.append({
-            "id": str(b.id),
-            "name": b.name,
-            "status": b.status,
-            "progress": b.progress,
-            "summary": b.summary,
-            "emails": b.emails,
-            "results": b.results,
-            "createdAt": b.timestamp.isoformat()
-        })
-        
-    latest_lookup = formatted_lookups[0] if formatted_lookups else None
-    
+    formatted_lookups = [_format_lookup(lookup) for lookup in lookups]
+
     # Compute dashboard metrics
     verdicts = {"Safe": 0, "Low Risk": 0, "Caution": 0, "High Risk": 0, "Critical Risk": 0}
     breached_count = 0
@@ -181,9 +266,9 @@ def get_dashboard(
     }
     
     return {
-        "lookups": formatted_lookups,
-        "bulkJobs": formatted_bulk,
-        "latestLookup": latest_lookup,
+        "lookups": [{**summarize(lookup), "id": lookup["id"]} for lookup in formatted_lookups],
+        "bulkJobs": [_format_job(job) for job in bulk_jobs],
+        "latestLookup": formatted_lookups[0] if formatted_lookups else None,
         "metrics": metrics
     }
 
