@@ -267,6 +267,7 @@ def test_history_belongs_to_one_account(client, sign_in):
     dashboard = client.get("/api/v1/phyloc/dashboard").json()
     assert dashboard["lookups"][0]["id"] == dashboard["latestLookup"]["id"] == lookup["id"]
     assert dashboard["metrics"]["totalLookups"] == 1
+    assert dashboard["lookups"][0]["createdAt"].endswith("+00:00")
 
     sign_in()
     assert client.get(f"/api/v1/phyloc/lookups/{lookup['id']}").status_code == 404
