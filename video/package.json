@@ -1,0 +1,17 @@
+{
+  "name": "phishx-launch-video",
+  "version": "1.0.0",
+  "private": true,
+  "description": "Remotion 1080p60 launch video for PhishX & Phyloc",
+  "scripts": {
+    "studio": "remotion studio",
+    "render": "remotion render PhishXLaunch ../docs/video/phishx-launch.mp4 --codec=h264 --crf=18",
+    "stills": "node scripts/export-stills.mjs"
+  },
+  "dependencies": {
+    "react": "^19.0.0",
+    "react-dom": "^19.0.0",
+    "remotion": "^4.0.0",
+    "@remotion/cli": "^4.0.0"
+  }
+}
