@@ -34,6 +34,7 @@ dataset.csv
 
 # Node.js
 node_modules/
+.remotion/
 dist/
 build/
 .npm
@@ -59,4 +60,4 @@ stress_test/reports/
 stress_test/__pycache__/
 
 # Local test data
-test_emails.txt
+test_emails.txt

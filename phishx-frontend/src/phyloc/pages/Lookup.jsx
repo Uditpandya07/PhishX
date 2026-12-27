@@ -231,7 +231,7 @@ function Details({ lookup }) {
         </dl>
         <p className="quiet">
           Got a link from this sender too?{" "}
-          <a href="/">Check it in PhishX</a>
+          <a href="/scanner">Check it in PhishX</a>
         </p>
       </section>
     </>

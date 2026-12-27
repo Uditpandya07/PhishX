@@ -8,7 +8,7 @@ import "../../phyloc/styles/components.css";
 import "../../phyloc/styles/pages.css";
 import Analytics from "../../components/Analytics";
 
-const siteUrl = (process.env.NEXT_PUBLIC_SITE_URL || "https://phishx.com").replace(/\/$/, "");
+const siteUrl = (process.env.NEXT_PUBLIC_SITE_URL || "https://phishx-app.vercel.app").replace(/\/$/, "");
 
 export const metadata = {
   title: "Phyloc — Email Threat Intelligence & Verification | PhishX",
