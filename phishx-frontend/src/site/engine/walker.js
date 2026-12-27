@@ -39,7 +39,7 @@ export function makeWalker(steps) {
       const fit = (w, j) => { const m = measure(w), k = Math.min(a.width / (m.w - m.l - m.r), max); return { k, cx: a.left + (m.w / 2 - m.l) * k, cy: (small ? between(c.walls[j]) - innerHeight * .03 : top + k / 2) - up }; }, P = fit(A.word, i), Q = fit(B.word, i + 1); let k = Math.exp(mix(Math.log(P.k), Math.log(Q.k), e)); k *= 1 - h * (1 - Math.min(1, innerWidth * .94 / ((sh.wa + sh.wb) * .74) / k));
       const s = { a: sh, b: sh, m: 0, lift: 0, ya: q * 90, yb: q * 90, fa: A.tint, sa: B.tint, fb: A.tint, sb: B.tint, az: (q + e) * 90 + stage.sway * 6 * (1 - b), el: h * 13, persp: b, k, cx: mix(mix(P.cx, Q.cx, e), innerWidth / 2, h * .6), cy: mix(P.cy, Q.cy, e), flat: 1 - b, sun: (q + e) * 90, ext: clamp((sh.wa + sh.wb) * .36, 3.4, 8), walls: flat4(col(A)), word: null };
       s.walls[mod(q + 1)] = col(B); if (e >= 1) s.walls = flat4(col(B)); st.e = i + e; const shade = col(e > .5 ? B : A);
-      if (c.next && c.live && !still) { const L = steps[n - 1]; tease(c, s, L.word, L.tint, c.q0 + n - 1, col(L)); }
+      if (c.next && c.live && !still) tease(c, s, c.q0 + n - 1, col(steps[n - 1]));
       s.after = () => { if (!c.live) return; const g = st.e; c.walls.forEach((w, j) => onWall(w, (g - j) * 90)); tone(c, shade); mark(Math.round(g)); }; return s;
     },
     pose(c, F) { if (F && F.peek) { const L = steps[n - 1]; return { word: L.word, tint: L.tint, q: c.q0 + n - 1 }; } const g = st.e, j = Math.round(g); return Math.abs(g - j) < .015 ? { word: steps[j].word, tint: steps[j].tint, q: c.q0 + j } : null; }
