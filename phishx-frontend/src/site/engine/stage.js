@@ -59,14 +59,18 @@ function rest(c, now, dt) {
   if (tilt) s.cy = Math.min(s.cy, p.top + p.k + 8 - S.reach(s, w, sh.a.wb || p.k));
   if (c.spin) { if (c.back) { const u = seg(now, c.back, c.back + 500); c.from == null && (c.from = c.spin); c.spin = c.from * (1 - soft(u)); if (u >= 1) { c.spin = 0; c.back = 0; c.from = null; } } const h = Math.sin(clamp(c.spin, 0, 90) * 2 * RAD), m = ROUTES[c.r.mate]; s.az += c.spin; s.persp = Math.max(s.persp, h); s.el += h * 12; s.flat = Math.min(s.flat, 1 - h); s.k *= 1 - h * (1 - Math.min(1, innerWidth * .9 / ((s.a.wa + s.a.wb) * .74) / s.k)); s.cx = mix(s.cx, innerWidth / 2, h * .6); if (m) { s.walls[mod(c.q + 1)] = m.color; s.peek = m.id; } }
   if (c.view && c.view.idle) c.view.idle(s, now, c);
-  if (c.next && c.live && !still) tease(c, s, c.word, c.tint, c.q, c.color);
+  if (c.next && c.live && !still) tease(c, s, c.q, c.color);
   return s;
 }
-// The end of a page is the corner to the next one: its word is already on the other side.
-export function tease(c, s, word, col, q, color) {
-  const b = box(c, c.next), H = innerHeight, W = innerWidth, over = b.height - H; if (b.top > H * .9) { c.peek = 0; return; }
-  const n = ROUTES[c.r.next], sh = pair(word, n.word), a = soft(seg(-b.top, -H * .9, 0)), t = soft(seg(-b.top, 0, over * .85)), top = b.top > 0 ? b.top : Math.min(0, b.top + over), k = Math.min(W * .9 / ((sh.wa + sh.wb) * .74), H * (small ? .3 : .42));
-  c.peek = t; Object.assign(s, { a: sh, b: sh, m: 0, lift: 0, ya: q * 90, yb: q * 90, fa: col, sa: n.tint, az: q * 90 + 4 + a * 12 + t * 31, el: 8 + 6 * t, persp: 1, k, cx: W / 2, cy: top + H * (small ? .4 : .44), ty: .5, flat: 0, sun: q * 90, ext: 8, peek: c.r.next, on: true, pick: -1 }); s.walls = flat4(color); s.walls[mod(q + 1)] = n.color;
+// The end of a page is the corner to the next one. The word of that page stands on its own wall, in whole letters, and turns into view.
+export function tease(c, s, q, color) {
+  const b = box(c, c.next), H = innerHeight, W = innerWidth, over = b.height - H; if (b.top > H * .9) return;
+  const n = ROUTES[c.r.next], a = soft(seg(-b.top, -H * .9, 0)), t = soft(seg(-b.top, 0, over * .85)), top = b.top > 0 ? b.top : Math.min(0, b.top + over), key = [W, H, small].join();
+  const sh = c.ahead && c.ahead.word === n.word ? c.ahead : c.ahead = Object.assign(S.panels(n.word, small ? .34 : .46), { word: n.word }), side = n.color === ROOMS.night ? ROOMS.blue : n.tint === INK ? WHITE : INK, yaw = (q + 1) * 90;
+  const at = { a: sh, b: sh, m: 0, lift: 0, ya: yaw, yb: yaw, fa: n.tint, sa: side, fb: n.tint, sb: side, el: 8, persp: 1, cy: top + H * (small ? .4 : .44), ty: .5, flat: 0, sun: yaw, ext: 8 };
+  // Sized once for where the camera comes to rest, so nothing grows or shrinks on the way there.
+  if (sh.key !== key) { const g = small ? 20 : W * .034, e = snug({ ...at, az: yaw - 27, cy: H * .44, cx: W / 2, k: Math.min(W * .9 / sh.wa, H * (small ? .3 : .42)) }, g, W - g); sh.key = key; sh.k0 = e.k; sh.x0 = e.cx; }
+  Object.assign(s, at, { az: q * 90 + 4 + a * 12 + t * 47, k: sh.k0, cx: sh.x0, peek: c.r.next, whole: { a: sh, yaw, F: n.tint, S: side }, on: true, pick: -1 }); s.walls = flat4(color); s.walls[mod(q + 1)] = n.color;
 }
 // What is standing there right now, if it is a plain word: the next page can then hide on its other side.
 function pose(c) { if (c.view && c.view.pose) return c.view.pose(c, F); return { word: c.word, tint: c.tint, q: c.q }; }
@@ -92,18 +96,19 @@ export function enter(c) {
   if (menu) { M = null; menu.close && menu.close(); }
   if (first || !S || still || !F || !(out || menu)) { c.q = out ? out.c.q + dir : 0; drop(out); if (c.view && c.view.enter) c.view.enter(c); cur = c; land(c, y, first); return; }
   // Set off.
-  const from = menu ? menu.c : out.c, p = mid ? null : menu ? menu.t ? null : pose(from) : out.p, same = menu && !menu.t && menu.c.id === c.id, gone = !F.on, sure = !!p && !!c.word && !(c.view && c.view.shot && !c.view.corner) && (gone || F.flat > .97 || F.peek === c.id);
+  const from = menu ? menu.c : out.c, p = mid ? null : menu ? menu.t ? null : pose(from) : out.p, same = menu && !menu.t && menu.c.id === c.id, gone = !F.on, sure = !!p && !!c.word && !(c.view && c.view.shot && !c.view.corner) && (gone || F.flat > .97 || F.peek === c.id && (dir > 0 || !F.whole));
   if (same) dir = 0; c.q = same ? from.q : p && (sure || gone) ? p.q + dir : dir > 0 ? Math.ceil((F.az + 25) / 90) : Math.floor((F.az - 25) / 90); if (c.view && c.view.enter) c.view.enter(c);
   c.root.classList.remove('live'); c.inner.style.marginTop = -y + 'px';
   let ghost = null; if (!menu && out.ghost) { ghost = out.ghost; ghost.root.style.zIndex = 1; ghost.turner.style.cssText = ''; ghost.inner.style.marginTop = -out.y + 'px'; D.getElementById('ghosts').append(ghost.root); }
   scrollTo(0, 0); lastY = 0; if (ghost) ghost.oy = innerHeight / 2; c.oy = innerHeight / 2;
-  turn = { c, from, ghost, dir, y, t0: 0, ms: same ? 720 : sure ? 1120 : 1320, corner: sure, F: { ...F }, az0: mid ? mid.Taz : F.az, dom: true };
+  turn = { c, from, ghost, dir, y, t0: 0, ms: same ? 720 : sure ? 1120 : 1320, corner: sure, whole: sure && F.peek === c.id && F.whole, F: { ...F }, az0: mid ? mid.Taz : F.az, dom: true };
   if (gone) { turn.F.cy = -F.k; turn.F.az = turn.az0 = p ? p.q * 90 : F.az; turn.F.persp = turn.F.el = 0; }
   arrange(turn, p, c); head(0); D.body.classList.add('turning'); fact({ turning: true });
 }
 // Two plain words share one block, so the camera only has to walk. Anything else is taken apart and flown over.
 function arrange(t, p, c) {
-  if (t.corner && t.dir) { const a = t.dir > 0 ? pair(p.word, c.word) : pair(c.word, p.word); t.sh = { a, yaw: (t.dir > 0 ? p.q : c.q) * 90, F: t.dir > 0 ? p.tint : c.tint, S: t.dir > 0 ? c.tint : p.tint }; }
+  if (t.whole) t.sh = t.whole;
+  else if (t.corner && t.dir) { const a = t.dir > 0 ? pair(p.word, c.word) : pair(c.word, p.word); t.sh = { a, yaw: (t.dir > 0 ? p.q : c.q) * 90, F: t.dir > 0 ? p.tint : c.tint, S: t.dir > 0 ? c.tint : p.tint }; }
   else if (t.corner && p.word === c.word && p.tint === c.tint) t.sh = { a: pair(p.word, p.word), yaw: c.q * 90, F: c.tint, S: c.tint };
   else { t.corner = false; t.snap = S.snap(); const v = F.m > .5; t.sk = [v ? F.fb : F.fa, v ? F.sb : F.sa]; }
 }
@@ -118,7 +123,7 @@ function turning(now, dt) {
   const q = mod(t.c.q), a = mod(t.c.q - t.dir), z = mod(t.c.q + t.dir); s.walls = A.walls.slice(); s.walls[q] = T.walls[q]; s.walls[z] = T.walls[z]; if (t.dir) s.walls[a] = A.walls[a];
   if (t.corner) { const sh = t.sh, fit = Math.min((t.wide || innerWidth) * .94 / ((sh.a.wa + sh.a.wb) * .74), innerHeight * .62); Object.assign(s, { a: sh.a, b: sh.a, m: 0, ya: sh.yaw, yb: sh.yaw, fa: sh.F, sa: sh.S, fb: sh.F, sb: sh.S }); s.k *= 1 - h * (1 - Math.min(1, fit / s.k)); s.cx = mix(s.cx, t.mid == null ? innerWidth / 2 : t.mid, h * .6); }
   else { const v = T.m > .5; Object.assign(s, { a: t.snap, b: v ? T.b : T.a, ya: 0, yb: v ? T.yb : T.ya, m: u, fa: t.sk[0], sa: t.sk[1], fb: v ? T.fb : T.fa, sb: v ? T.sb : T.sa, lift: 1, spin: 1, spread: 1 }); }
-  s.turn = t; if (u >= 1) { turn = null; if (t.menu) { t.done(); return T; } drop({ c: t.from, ghost: t.ghost }); const c = t.c; if (t.corner) c.sh = c.view && c.view.shot || !t.dir ? null : t.sh; cur = c; land(c, t.y); return T; }
+  s.turn = t; if (u >= 1) { turn = null; if (t.menu) { t.done(); return T; } drop({ c: t.from, ghost: t.ghost }); const c = t.c; if (t.corner) c.sh = c.view && c.view.shot || !t.dir || t.whole ? null : t.sh; cur = c; land(c, t.y); return T; }
   return s;
 }
 // Pages are painted on the walls: they swing out and in with the camera, cut off exactly where the room turns.
@@ -185,7 +190,7 @@ function dress(s) {
   }
   // Turning the word by hand turns its wall too.
   if (!t && !M && cur.live) { if (cur.spin) { cur.oy = scrollY + innerHeight / 2; swing(cur, cur.spin); const p = c.a, y0 = scrollY, y1 = y0 + innerHeight; cur.root.style.clipPath = p ? (cur.spin > 0 ? `polygon(${p[0]}px ${y0}px,100% ${y0}px,100% ${y1}px,${p[1]}px ${y1}px)` : `polygon(0 ${y0}px,${p[0]}px ${y0}px,${p[1]}px ${y1}px,0 ${y1}px)`) : ''; cur.held = true; } else if (cur.held) { cur.held = false; cur.turner.style.cssText = ''; cur.root.style.clipPath = ''; } }
-  const nx = !turn && !M && cur.next; if (nx) { const e = nx.querySelector('.to'), p = c.a; e.style.clipPath = still ? '' : p ? `polygon(0 0,${p[0]}px 0,${p[1]}px 100%,0 100%)` : 'inset(0 100% 0 0)'; }
+  const nx = !turn && !M && cur.next; if (nx) { const e = nx.querySelector('.to'), p = c.a; e.style.clipPath = still ? '' : p ? `polygon(0 0,${p[0]}px 0,${p[1]}px 100%,0 100%)` : s.whole && c.l * 90 === s.ya ? '' : 'inset(0 100% 0 0)'; }
 }
 
 /* ---------- the bar at the top ---------- */
