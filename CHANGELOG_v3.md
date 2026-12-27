@@ -6,6 +6,15 @@ This release includes a complete architectural overhaul to Next.js, asynchronous
 
 ---
 
+## 🌟 PhishX v3.0.0 - A New Face
+- **New Website:** Every page has a new design built around one idea: walk around a link before you trust it. A 3D word on each page reads differently from the other side.
+- **Check a Link:** The scanner reads an address while you type and shows who it really belongs to, with loading steps during the check and a green result when a link looks safe.
+- **New Pages:** Threat intel, plans, account settings, docs, extension, developers, security and the film each have their own address.
+- **Phyloc, Rebuilt:** New interface and detection engine for email addresses, one click away from the start page.
+- **Motion Is Optional:** It can be switched off in the menu and the footer. The site also works on phones and in browsers without 3D.
+- **Older Version:** The previous interface stays available through "View older version" in the footer.
+- **Payment Window:** The browser rules now allow Razorpay's checkout window, which they blocked before.
+
 ## 🌟 PhishX v2.3.0 - Threat Intel & Observability Overhaul
 - **AI Architecture Migration:** Migrated from the direct Google GenAI SDK to LangChain with LangGraph state graphs for robust, multi-step AI reasoning.
 - **VirusTotal Integration:** Integrated the VirusTotal API into the threat detection pipeline for deterministic global threat verification, adding defense-in-depth alongside our local ML models.
