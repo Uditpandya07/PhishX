@@ -17,6 +17,7 @@ const razorpay = () => window.Razorpay ? Promise.resolve() : script || (script =
 export async function upgrade(id, busy) {
   const plan = PLANS[id], user = meNow().user;
   if (!user) { if (await ask({ title: 'Make an account first.', text: `${plan.name} belongs to an account, so we need one before you pay.`, yes: 'Create an account' })) { wants(plan.path); stage.navigate('/signup'); } return; }
+  if (tierOf(user) !== 'free' && !await ask({ title: `Move to ${plan.name}?`, text: `${plan.name} starts today at ${plan.price} a month, and ${PLANS[tierOf(user)].name} ends the same day. Days left on it are not refunded.`, yes: `Move to ${plan.name}`, no: 'Not now' })) return;
   busy(true);
   try {
     const [o] = await Promise.all([api.post('/payments/create-subscription', { plan_id: id }), razorpay()]);
