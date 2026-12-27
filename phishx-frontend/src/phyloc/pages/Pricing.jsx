@@ -9,6 +9,7 @@ const PLANS = [
     per: "for pricing",
     features: ["Higher scan limits", "Full history and dashboard", "Bulk email scanning"],
     action: "Upgrade on PhishX",
+    href: "/pricing/pro",
   },
   {
     id: "enterprise",
@@ -17,6 +18,7 @@ const PLANS = [
     per: "agreed with you",
     features: ["All Pro features", "Team access controls", "Custom webhook integrations", "Priority support"],
     action: "Contact sales",
+    href: "/contact",
   },
 ];
 
@@ -41,7 +43,7 @@ export default function Pricing() {
               {yours ? (
                 <p className="plan-yours">Your plan</p>
               ) : (
-                <a className="button button-primary" href="/">
+                <a className="button button-primary" href={plan.href}>
                   {plan.action}
                 </a>
               )}

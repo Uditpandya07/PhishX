@@ -105,7 +105,7 @@ export default function SignIn() {
             <label className="tick">
               <input type="checkbox" required checked={form.accepted} onChange={(event) => setForm({ ...form, accepted: event.target.checked })} />
               <span>
-                I have read and agree to the PhishX <a href="/#terms">Terms of Service</a> and <a href="/#privacy">Privacy Policy</a>.
+                I have read and agree to the PhishX <a href="/terms">Terms of Service</a> and <a href="/privacy">Privacy Policy</a>.
               </span>
             </label>
           )}

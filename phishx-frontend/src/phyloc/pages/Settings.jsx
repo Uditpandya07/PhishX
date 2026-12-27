@@ -42,7 +42,7 @@ function Account() {
           </Button>
         </li>
       </ul>
-      <a className="button button-secondary" href="/">
+      <a className="button button-secondary" href="/account">
         Open PhishX
       </a>
     </Row>
