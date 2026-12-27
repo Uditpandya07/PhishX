@@ -12,8 +12,10 @@ export const JOURNEY = [
   ['MAY', 'May 2026', 'Making it steady', 'Bugs fixed in the link parser, faster answers, and an animation that stays in step with the result.'],
   ['JUN', 'June 2026', 'Polish', 'Updated dependencies, one consistent brand, and a lighter interface.'],
   ['JUL', 'July 2026', 'Ready to open', 'Last security checks, safer database changes with Alembic, and the first tests for a film.'],
-  ['AUG', 'August 2026', 'Version three, and Phyloc', 'Phyloc arrived to check email addresses, one at a time or in bulk. So did a live analyst you can talk to, a rebuilt browser extension with a 15-day trial, and subscriptions through Razorpay.']
-].map(([word, date, h, p], i) => ({ word, date, h, p, room: LOOK[i % 4][0], tint: LOOK[i % 4][1] }));
+  ['AUG', 'August 2026', 'Version three, and Phyloc', 'Phyloc arrived to check email addresses, one at a time or in bulk. So did a live analyst you can talk to, a rebuilt browser extension with a 15-day trial, and subscriptions through Razorpay.'],
+  ['NOV', 'November 2026', 'Back to the drawing board', 'PhishX had learned a lot in a year, but it did not look like it yet. November went into planning a new frontend from the ground up: what someone should see first, and how a page can show that every link has another side.'],
+  ['DEC', 'December 2026', 'The final version', 'Plans turned into designs, and designs into the place you are walking through now. Every page was drawn again around one idea: walk around a link before you trust it. In December the new PhishX was released.']
+].map(([word, date, h, p], i) => ({ word, date, h, p, tag: `${word} ’${date.slice(-2)}`, room: LOOK[i % 4][0], tint: LOOK[i % 4][1] }));
 export const VISION = [
   { word: 'SEE', room: 'night', tint: WHITE, h: 'Phishing defense for everyday people and security teams.', p: 'Most fakes work because nobody shows you what to look at. PhishX does.' },
   { word: 'KNOW', room: 'red', tint: INK, h: 'Show the evidence.', p: 'Deceptive links are hard to spot at a glance. PhishX inspects the address and puts the risk signals in front of you before you click.' },

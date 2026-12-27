@@ -67,6 +67,16 @@ August marked a monumental shift for PhishX as we transitioned into a true enter
 
 ---
 
+## 🎨 November to December 2026: A New Face for PhishX
+
+By autumn the engine had grown up, but the interface had not kept pace. November was spent planning and designing a new frontend from the ground up, and December on finishing it and releasing it as the final version.
+
+*   **The Question:** How can a website *show* what PhishX does, instead of only describing it?
+*   **The Idea:** Every link has a side you are meant to see and a side you are not. So the site became a place you walk around: the word on the wall reads REAL from the front and FAKE from the side.
+*   **The Result:** Every page was redrawn around that idea, on desktop and on phones, with motion or without. The scanner now reads an address while you type it and shows who it really belongs to. The earlier interface is still there, one click away in the footer.
+
+---
+
 ## 🚀 Vision: Why This Matters
 PhishX started as a project but evolved into a **Fortress for the Common Person**. By solving these technical hurdles, we ensured that the final tool isn't just "cool"—it's **reliable**. It's built to stand between a user and a malicious link, providing protection that is as fast as it is beautiful.
 
