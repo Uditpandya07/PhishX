@@ -20,7 +20,7 @@ export async function round() {
     async () => { try { await api.get('/contact/admin/queries', T); put('contact', true, 'Open'); } catch (e) { fail('contact', e, 'Not loading'); } },
     async () => { try { await api.get('/news/', { timeout: 15000 }); put('news', true, 'Fresh'); } catch (e) { fail('news', e, 'Not loading'); } },
     async () => { try { const d = await api.get('/admin/razorpay-health', T); if (d.status !== 'healthy') throw new Error(d.message || 'Razorpay did not confirm the keys.'); put('razorpay', true, d.latency_ms + ' ms'); } catch (e) { fail('razorpay', e, 'Not connected'); } },
-    async () => { try { const d = await api.get('/admin/ai-health', { timeout: 15000 }); if (d.status !== 'healthy') throw new Error(d.message || 'Gemini did not answer.'); put('ai', true, d.latency_ms + ' ms'); } catch (e) { fail('ai', e, 'Not connected'); } },
+    async () => { try { const d = await api.get('/admin/ai-health', { timeout: 45000 }); if (d.status !== 'healthy') throw new Error(d.message || 'Gemini did not answer.'); put('ai', true, d.latency_ms + ' ms'); } catch (e) { fail('ai', e, 'Not connected'); } },
     async () => { try { await api.get('/phyloc/health', T); put('phyloc', true, 'Working'); } catch (e) { fail('phyloc', e, 'Not working'); } }
   ];
   await Promise.all(tries.map(f => f())); S.set({ busy: false, at: new Date() });

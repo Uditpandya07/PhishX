@@ -56,7 +56,7 @@ async def get_all_queries(
     db: Session = Depends(get_db)
 ) -> Any:
     """Admin only: Fetch all contact queries with user emails."""
-    queries = db.query(ContactQuery).join(User).order_by(ContactQuery.timestamp.desc()).all()
+    queries = db.query(ContactQuery).join(User).order_by(ContactQuery.timestamp.desc().nullslast()).all()
     
     result = []
     for q in queries:
