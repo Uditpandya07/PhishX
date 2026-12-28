@@ -4,6 +4,7 @@ from fastapi import APIRouter, Depends, HTTPException
 from pydantic import BaseModel, field_validator, Field
 
 from app.api import deps
+from app.api.limiter import RateLimiter
 from app.services.live_ai import handle_chat_message
 from app.db.models import User
 
@@ -63,14 +64,19 @@ class ChatRequest(BaseModel):
         return v
 
 
-@router.post("/message")
-async def send_chat_message(
+# Each question costs a share of the daily Gemini allowance, also from guests.
+chat_limiter = RateLimiter(requests_limit=15, window_seconds=60, resource_name="chat")
+
+
+@router.post("/message", dependencies=[Depends(chat_limiter)])
+def send_chat_message(
     *,
     request: ChatRequest,
     current_user: User = Depends(deps.get_optional_user),
 ) -> Any:
     """
     Send a message to the Live AI threat assistant.
+    Not async on purpose: waiting for the AI must not hold up everyone else.
     All input is validated and sanitized before reaching the AI layer.
     """
     try:
