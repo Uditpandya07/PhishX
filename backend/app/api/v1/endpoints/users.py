@@ -5,6 +5,7 @@ from sqlalchemy.orm import Session
 from app.api import deps
 from app.schemas.user import User as UserSchema, UserUpdate
 from app.db.models import User, ApiKey
+from app.services import billing
 import secrets
 import hashlib
 
@@ -14,9 +15,16 @@ router = APIRouter()
 
 @router.get("/me")
 def read_user_me(
+    db: Session = Depends(deps.get_db),
     current_user: User = Depends(deps.get_current_active_user),
 ) -> Any:
     """Get current user."""
+    try:
+        # A renewal may have failed or a payment may have arrived since the last visit.
+        billing.sync(db, current_user)
+    except Exception as e:
+        logger.error(f"Subscription check failed: {e}")
+        db.rollback()
     try:
         return UserSchema.from_orm(current_user) if hasattr(UserSchema, "from_orm") else UserSchema.model_validate(current_user)
     except Exception as e:
@@ -123,6 +131,9 @@ def delete_own_account(
                 status_code=400,
                 detail="Cannot delete the last administrator account."
             )
+
+    # A deleted account must not be charged again
+    billing.before_delete(current_user)
 
     # 1. Capture email BEFORE deletion (user row will be gone after)
     email_snapshot = current_user.email
