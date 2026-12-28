@@ -94,7 +94,7 @@ def get_deleted_accounts(
     logs = (
         db.query(DeletionRequest)
         .filter(DeletionRequest.status == "deleted")
-        .order_by(DeletionRequest.deleted_at.desc())
+        .order_by(DeletionRequest.deleted_at.desc().nullslast())
         .all()
     )
     return logs
@@ -139,51 +139,5 @@ def check_ai_health(
     current_user: User = Depends(deps.get_current_active_superuser),
 ) -> Any:
     """Real check of Gemini AI integration health."""
-    from app.core.config import settings
-    import time
-    
-    if not settings.GEMINI_API_KEY:
-        return {
-            "status": "unhealthy",
-            "message": "GEMINI_API_KEY is missing in environment configuration."
-        }
-        
-    try:
-        from google import genai
-        client = genai.Client(api_key=settings.GEMINI_API_KEY)
-        
-        candidate_models = [
-            "gemini-3.6-flash",
-            getattr(settings, "GEMINI_MODEL", "gemini-3.6-flash"),
-            getattr(settings, "GEMINI_FALLBACK_MODEL", "gemini-1.5-flash"),
-            "gemini-flash-latest",
-        ]
-        candidate_models = list(dict.fromkeys(candidate_models))
-
-        for model_name in candidate_models:
-            try:
-                start_time = time.time()
-                response = client.models.generate_content(
-                    model=model_name,
-                    contents='Return the word OK',
-                )
-                latency = round((time.time() - start_time) * 1000)
-                return {
-                    "status": "healthy",
-                    "latency_ms": latency,
-                    "model": model_name,
-                }
-            except Exception as model_err:
-                logger.warning(f"AI diagnostic pulse failed for model {model_name}: {model_err}")
-                continue
-        return {
-            "status": "unhealthy",
-            "message": "All Gemini AI candidate models failed during pulse check."
-        }
-    except Exception as e:
-        logger.error(f"AI health check failed: {e}", exc_info=True)
-        return {
-            "status": "unhealthy",
-            "message": "Gemini AI connection failed. Refer to server logs for diagnostics."
-        }
-
+    from app.services import live_ai
+    return live_ai.health()

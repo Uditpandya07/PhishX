@@ -224,7 +224,7 @@ export default function AdminPanel() {
     // 12. Gemini AI Core Test (Real live connection check)
     try {
       const headers = { Authorization: `Bearer ${sessionStorage.getItem("token") || ""}` };
-      const res = await axios.get(`${baseUrl}/api/v1/admin/ai-health`, { headers, timeout: 15000 });
+      const res = await axios.get(`${baseUrl}/api/v1/admin/ai-health`, { headers, timeout: 45000 });
       
       if (res.data.status === 'healthy') {
         updateTest('ai', 'success', `Connected (${res.data.latency_ms}ms)`);
