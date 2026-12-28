@@ -127,7 +127,7 @@ def stop(rzp, subscription_id: str) -> bool:
         try:
             return rzp.subscription.fetch(subscription_id).get("status") in ENDED
         except RAZORPAY_ERRORS as again:
-            logger.error(f"Subscription {subscription_id} could not be stopped: {again}")
+            logger.error(f"A subscription could not be stopped at Razorpay: {type(again).__name__}")
             return False
 
 
@@ -228,7 +228,7 @@ def confirm(db: Session, user: User, subscription_id: str, payment_id: str, sign
         if sub.get("status") == "created":  # the signature proves the payment, the status follows a moment later
             sub = {**sub, "status": "authenticated"}
     except RAZORPAY_ERRORS as e:
-        logger.error(f"Paid subscription {subscription_id} could not be read: {e}")
+        logger.error(f"A paid subscription could not be read at Razorpay: {type(e).__name__}")
         if pending.get("id") != subscription_id:
             raise HTTPException(status_code=502, detail="Your payment went through, but Razorpay did not confirm the plan yet. Reload the page in a minute.")
         sub = {"id": subscription_id, "status": "authenticated", "created_at": pending.get("at"), "notes": {"user_id": str(user.id), "tier": pending.get("tier")}}
@@ -247,7 +247,7 @@ def details(db: Session, user: User) -> Dict[str, Any]:
     try:
         sub = rzp.subscription.fetch(sid)
     except RAZORPAY_ERRORS as e:
-        logger.error(f"Subscription {sid} could not be read: {e}")
+        logger.error(f"A subscription could not be read at Razorpay: {type(e).__name__}")
         return {"has_subscription": True, "tier": tier_of(user), "status": user.subscription_status, "subscription_id": sid,
                 "next_billing_date": "Error fetching live data"}
     apply(db, rzp, user, sub)
