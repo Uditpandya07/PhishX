@@ -2,7 +2,7 @@
 import { useEffect, useRef } from 'react';
 import { useRouter } from 'next/navigation';
 import { stage } from '../engine/stage';
-import { begin, firstName, fromGoogle, useMe, wanted } from '../lib/me';
+import { begin, firstName, fromGoogle, googleFailed, useMe, wanted } from '../lib/me';
 import { load, reset } from '../lib/past';
 import { recall, unlock } from '../lib/scan';
 import { toast } from '../lib/ui';
@@ -17,7 +17,7 @@ export default function Shell({ children }) {
   useEffect(() => { stage.navigate = to => router.push(to, { scroll: false }); }, [router]);
   useEffect(() => {
     settle(); recall(); stage.start(canvas.current);
-    begin().then(u => { if (!fromGoogle() || !u) return; toast(`Welcome back${firstName(u) ? ', ' + firstName(u) : ''}.`); stage.navigate(wanted()); });
+    begin().then(u => { if (googleFailed()) toast('Google did not log you in. Please try again, or use your email and password.'); if (!fromGoogle() || !u) return; toast(`Welcome back${firstName(u) ? ', ' + firstName(u) : ''}.`); stage.navigate(wanted()); });
   }, []);
   useEffect(() => { if (!ready) return; if (id) { reset(); unlock(); } else load(); }, [id, ready]);
   return <>

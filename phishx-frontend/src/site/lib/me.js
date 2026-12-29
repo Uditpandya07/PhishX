@@ -1,10 +1,11 @@
 /* Who is logged in. The server keeps the session in a cookie; the token is a second way in for browsers that block it. */
 import axios from 'axios';
-import { api, at, isConfigured, ranOut } from './api';
+import { finishGoogle, startGoogle } from '../../googleLogin';
+import { api, isConfigured, ranOut } from './api';
 import { store, keep } from './store';
 import { toast } from './ui';
 
-const S = store({ ready: false, user: null, waking: false }); let first = null;
+const S = store({ ready: false, user: null, waking: false }); let first = null, google = null;
 export const useMe = S.use, meNow = S.get;
 export const tierOf = u => { const t = String((u && u.subscription_tier) || 'free').toLowerCase(); return ['pro', 'enterprise'].includes(t) ? t : 'free'; };
 export const isPro = u => tierOf(u) !== 'free';
@@ -22,7 +23,7 @@ axios.interceptors.response.use(r => r, e => { if (ranOut(e) && S.get().user) { 
 export function begin() {
   if (first) return first; if (!isConfigured) { S.set({ ready: true }); return first = Promise.resolve(null); }
   const late = setTimeout(() => { if (!S.get().ready) S.set({ ready: true, waking: true }); }, 3000);
-  return first = refresh().catch(e => { const s = e?.response?.status; if (s === 401 || s === 403) forget(); S.set({ ready: true, user: null, waking: !e?.response }); return null; }).finally(() => clearTimeout(late));
+  return first = finishGoogle().then(r => { google = r; return refresh(); }).catch(e => { const s = e?.response?.status; if (s === 401 || s === 403) forget(); S.set({ ready: true, user: null, waking: !e?.response }); return null; }).finally(() => clearTimeout(late));
 }
 export async function logIn(email, password) {
   const r = await api.post('/auth/login', new URLSearchParams({ username: email.trim(), password }), { headers: { 'Content-Type': 'application/x-www-form-urlencoded' } }); token(r.access_token);
@@ -33,7 +34,10 @@ export async function logOut(quiet) { if (!quiet) { try { await api.post('/auth/
 export const firstName = u => ((u && u.name) || '').trim().split(/\s+/)[0];
 export const patch = user => S.set(s => ({ user: { ...s.user, ...user } }));
 /* Google sends people back to the start page. The note says that they were on their way in. */
-export const googleURL = () => at('/auth/google/login'), viaGoogle = () => keep.set('phishx_google', '1', true);
+export { googleURL } from '../../googleLogin';
+export const viaGoogle = e => { keep.set('phishx_google', '1', true); startGoogle(e); };
+/* Google said yes, yet nobody is logged in. */
+export const googleFailed = () => google === false && !S.get().user;
 /* Where someone wanted to go before they had to log in. */
 export const wants = path => keep.set('phishx_next', path, true);
 export function wanted() { const p = keep.get('phishx_next', true); keep.drop('phishx_next', true); keep.drop('phishx_google', true); return p && /^\/[a-z]/.test(p) ? p : '/scanner'; }

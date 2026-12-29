@@ -4,6 +4,7 @@ import axios from "axios";
 import { AnimatePresence, motion } from "framer-motion";
 import { FaShieldAlt, FaExclamationTriangle } from "react-icons/fa";
 import { API_URL, isConfigured } from "../../../config";
+import { finishGoogle } from "../../../googleLogin";
 import Landing from "../../../views/Landing";
 import Dashboard from "../../../views/Dashboard";
 import ErrorPopup from "../../../components/ErrorPopup";
@@ -74,6 +75,7 @@ export default function App() {
     // axios.defaults.withCredentials = true is set globally at the top of this file.
     const checkAuth = async () => {
       try {
+        await finishGoogle();
         await axios.get(`${API_URL}/api/v1/users/me`);
         setIsLoggedIn(true);
         setEntered(true);
