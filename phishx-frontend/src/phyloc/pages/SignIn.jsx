@@ -1,6 +1,6 @@
 import { useMemo, useState } from "react";
 import { Link, useSearchParams } from "react-router-dom";
-import { API_URL } from "../../apiUrl";
+import { googleURL, startGoogle } from "../../googleLogin";
 import { useSession } from "../lib/session";
 import { useSlow, useTitle } from "../lib/hooks";
 import { crystalsOfChecks, sampleRecords } from "../lib/crystal";
@@ -113,7 +113,7 @@ export default function SignIn() {
             {register ? "Create account" : "Sign in"}
           </Button>
           {busy && <WakingUp />}
-          <a className="button button-secondary button-wide" href={`${API_URL}/api/v1/auth/google/login`}>
+          <a className="button button-secondary button-wide" href={googleURL()} onClick={startGoogle}>
             Continue with Google
           </a>
           <p className="door-switch">

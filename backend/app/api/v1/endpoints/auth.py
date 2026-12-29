@@ -1,6 +1,11 @@
-from datetime import timedelta
-from typing import Any
+from datetime import datetime, timedelta, timezone
+from typing import Any, Optional
+from urllib.parse import urlencode
+import base64
+import hashlib
+import hmac
 import os
+import re
 import logging
 import httpx
 import uuid
@@ -12,7 +17,7 @@ from app.db.models import User
 from app.api import deps
 from app.core import security
 from app.core.config import settings
-from app.schemas.token import Token
+from app.schemas.token import GoogleFinish, Token
 from app.schemas.user import UserCreate, User as UserSchema, ForgotPasswordRequest, ResetPasswordRequest
 
 logger = logging.getLogger(__name__)
@@ -128,29 +133,73 @@ def register_user(
 
 from fastapi.responses import RedirectResponse
 
+# The website and this server have different addresses, so browsers that block third-party cookies never send the
+# login cookie back. For them the callback also hands the website a short-lived code. It is tied to a secret that
+# only the browser that started the login knows, so the code is worth nothing to anyone else.
+# Each of these notes has an audience, which is why none of them passes as an access token.
+GOOGLE_STATE, GOOGLE_HANDOFF = "google-state", "google-handoff"
+
+
+def _note(audience: str, minutes: int, **claims) -> str:
+    expires = datetime.now(timezone.utc) + timedelta(minutes=minutes)
+    return jwt.encode({**claims, "aud": audience, "exp": expires}, settings.SECRET_KEY, algorithm="HS256")
+
+
+def _read_note(audience: str, note: str) -> dict:
+    return jwt.decode(note, settings.SECRET_KEY, algorithms=["HS256"], audience=audience)
+
+
+def _google_failed() -> RedirectResponse:
+    return RedirectResponse(f"{settings.FRONTEND_URL}?error=google_auth_failed")
+
+
 @router.get("/google/login")
-def google_login():
-    """Redirect to Google Login."""
-    # Note: Replace this with your actual Google Client ID from Google Cloud Console
-    client_id = settings.GOOGLE_CLIENT_ID
-    redirect_uri = f"{settings.API_V1_STR_FULL}/auth/callback"
-    scope = "openid email profile"
-    google_url = (
-        f"https://accounts.google.com/o/oauth2/v2/auth?"
-        f"client_id={client_id}&"
-        f"redirect_uri={redirect_uri}&"
-        f"response_type=code&"
-        f"scope={scope}"
-    )
-    return RedirectResponse(google_url)
+def google_login(challenge: Optional[str] = None):
+    """Redirect to Google Login. The challenge is the SHA-256 of a secret the browser keeps."""
+    query = {
+        "client_id": settings.GOOGLE_CLIENT_ID,
+        "redirect_uri": f"{settings.API_V1_STR_FULL}/auth/callback",
+        "response_type": "code",
+        "scope": "openid email profile",
+    }
+    if challenge and re.fullmatch(r"[A-Za-z0-9_-]{43}", challenge):
+        query["state"] = _note(GOOGLE_STATE, 15, challenge=challenge)
+    return RedirectResponse(f"https://accounts.google.com/o/oauth2/v2/auth?{urlencode(query)}")
+
+
+@router.post("/google/finish", dependencies=[Depends(auth_limiter)])
+def google_finish(body: GoogleFinish, db: Session = Depends(deps.get_db)) -> Any:
+    """Swap the code from the callback for an access token."""
+    try:
+        note = _read_note(GOOGLE_HANDOFF, body.code)
+        user = db.query(User).filter(User.id == uuid.UUID(note["sub"])).first()
+    except (jwt.PyJWTError, KeyError, ValueError):
+        raise HTTPException(status_code=400, detail="This login has expired. Please try again.")
+    proof = base64.urlsafe_b64encode(hashlib.sha256(body.verifier.encode()).digest()).rstrip(b"=").decode()
+    if not user or not hmac.compare_digest(proof, str(note.get("challenge"))):
+        raise HTTPException(status_code=400, detail="This login has expired. Please try again.")
+    return {
+        "access_token": security.create_access_token(user.id, extra_claims={"email": user.email}),
+        "token_type": "bearer",
+    }
 
 @router.get("/callback")
 async def google_callback(
-    code: str,
+    code: Optional[str] = None,
+    state: Optional[str] = None,
     db: Session = Depends(deps.get_db)
 ) -> Any:
     """Handle Google OAuth2 callback, set cookie, and redirect to frontend."""
-    
+    # Without a code, the person pressed Cancel at Google.
+    if not code:
+        return _google_failed()
+    challenge = None
+    if state:
+        try:
+            challenge = _read_note(GOOGLE_STATE, state)["challenge"]
+        except (jwt.PyJWTError, KeyError):
+            return _google_failed()
+
     # These should be in your .env file eventually
     client_id = settings.GOOGLE_CLIENT_ID
     client_secret = settings.GOOGLE_CLIENT_SECRET
@@ -173,7 +222,7 @@ async def google_callback(
         
         if "error" in token_data:
             logger.error(f"Google Token Exchange Error: {token_data.get('error', 'unknown')}")
-            return RedirectResponse(f"{settings.FRONTEND_URL}?error=google_auth_failed")
+            return _google_failed()
             
         access_token = token_data.get("access_token")
         
@@ -206,8 +255,12 @@ async def google_callback(
         extra_claims={"email": user.email}
     )
     
-    # 5. Redirect to frontend with the cookie set
-    response = RedirectResponse(url=settings.FRONTEND_URL)
+    # 5. Redirect to frontend with the cookie set, and with the code for browsers that refuse the cookie.
+    # The part after # stays in the browser and is not sent to any server.
+    target = settings.FRONTEND_URL
+    if challenge:
+        target = f"{target.rstrip('/')}/#google={_note(GOOGLE_HANDOFF, 2, sub=str(user.id), challenge=challenge)}"
+    response = RedirectResponse(url=target)
     samesite_policy = "none" if COOKIE_SECURE else "lax"
     response.set_cookie(
         key="access_token", 

@@ -5,6 +5,7 @@ import { FaTimes, FaEye, FaEyeSlash, FaGoogle, FaGithub, FaEnvelope, FaLock, FaU
 import { motion, AnimatePresence } from "framer-motion";
 import axios from "axios";
 import { API_URL, isConfigured } from "../config";
+import { startGoogle } from "../googleLogin";
 import DotGrid from "./DotGrid";
 import "./AuthModal.css";
 
@@ -282,9 +283,7 @@ export default function AuthModal({ isOpen, onClose, initialMode = "login", onLo
           <button
             type="button" 
             className="social-btn google-login-btn" 
-            onClick={() => {
-              window.location.href = `${API_URL}/api/v1/auth/google/login`;
-            }}
+            onClick={() => startGoogle()}
           >
             <img src="https://upload.wikimedia.org/wikipedia/commons/c/c1/Google_%22G%22_logo.svg" alt="Google" style={{ height: "20px" }} />
             {isLogin ? "Sign in with Google" : "Sign up with Google"}
